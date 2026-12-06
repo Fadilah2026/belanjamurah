@@ -1,0 +1,3051 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>belanjahemat — Admin Toko: Fadil Store</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            },
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Shadow halus & realistis di setiap sisi elemen */
+    .shadow-marketplace {
+      box-shadow:
+        0 2px 10px -2px rgba(15, 23, 42, 0.06),
+        0 6px 20px -4px rgba(15, 23, 42, 0.05),
+        0 0 0 1px rgba(203, 213, 225, 0.65);
+    }
+
+    .product-card {
+      box-shadow:
+        0 2px 6px rgba(15, 23, 42, 0.05),
+        0 8px 18px -6px rgba(15, 23, 42, 0.08),
+        0 0 0 1px rgba(226, 232, 240, 0.9);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 12px 26px -6px rgba(29, 78, 216, 0.16),
+        0 4px 10px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1.5px rgba(37, 99, 235, 0.45);
+    }
+
+    .shadow-blue-btn {
+      box-shadow:
+        0 4px 14px -2px rgba(29, 78, 216, 0.38),
+        0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Garis Amplop Checkout ala Marketplace */
+    .address-stripe {
+      height: 4px;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #1d4ed8,
+        #1d4ed8 14px,
+        #ffffff 14px,
+        #ffffff 22px,
+        #0284c7 22px,
+        #0284c7 36px,
+        #ffffff 36px,
+        #ffffff 44px
+      );
+    }
+
+    /* Animasi Transisi Modal & Back */
+    .modal-backdrop {
+      transition: opacity 0.28s ease, backdrop-filter 0.28s ease;
+    }
+    .modal-backdrop.closing {
+      opacity: 0 !important;
+    }
+    .modal-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .modal-backdrop.closing .modal-panel {
+      transform: scale(0.93) translateX(18px);
+      opacity: 0;
+    }
+
+    /* Animasi Ikon Keranjang & Terbang */
+    @keyframes cartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.28) rotate(-6deg); }
+      70% { transform: scale(0.94) rotate(4deg); }
+      100% { transform: scale(1); }
+    }
+    .animate-cart-pop {
+      animation: cartPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .flying-thumb {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #1d4ed8;
+      box-shadow: 0 10px 24px rgba(29, 78, 216, 0.4);
+      transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Garis scan QRIS */
+    @keyframes scanMove {
+      0%, 100% { top: 6%; opacity: 0.3; }
+      50% { top: 90%; opacity: 0.95; }
+    }
+    .qris-scan-beam {
+      animation: scanMove 2.3s ease-in-out infinite;
+    }
+
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-primary-700 selection:text-white">
+
+  <!-- ==================== 1. HALAMAN LOGIN PERSISTEN (DROPDOWN KOTA INDONESIA & TANPA PLACEHOLDER) ==================== -->
+  <div id="loginScreen" class="modal-backdrop fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/80 backdrop-blur-sm p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="modal-panel w-full max-w-md bg-white rounded-2xl p-6 sm:p-8 shadow-2xl border border-slate-200 my-auto">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-700 text-white text-2xl shadow-blue-btn mb-3">
+            <i class="fa-solid fa-bag-shopping"></i>
+          </div>
+          <div class="block">
+            <span class="inline-block px-3 py-1 rounded-full bg-primary-50 border border-primary-200 text-primary-800 text-xs font-bold">
+              Admin Toko: Fadil Store
+            </span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2">
+            belanja<span class="text-primary-700">hemat</span>
+          </h1>
+          <p class="text-slate-500 text-xs sm:text-sm mt-1">
+            Masukkan nama pengguna dan pilih kota domisili untuk mulai berbelanja.
+          </p>
+        </div>
+
+        <form id="loginForm" class="space-y-4" autocomplete="off">
+          <div>
+            <label for="loginNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Nama Pengguna
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-user text-sm"></i>
+              </span>
+              <input
+                type="text"
+                id="loginNameInput"
+                required
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-primary-600 transition shadow-xs"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="loginCitySelect" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Kota / Domisili
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                <i class="fa-solid fa-location-dot text-sm"></i>
+              </span>
+              <select
+                id="loginCitySelect"
+                required
+                class="w-full pl-10 pr-9 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-primary-600 transition shadow-xs cursor-pointer"
+              >
+                <option value="">-- Pilih Kota / Domisili --</option>
+                <optgroup label="DKI Jakarta & Sekitarnya (Jabodetabek)">
+                  <option value="Jakarta Selatan">Jakarta Selatan</option>
+                  <option value="Jakarta Pusat">Jakarta Pusat</option>
+                  <option value="Jakarta Barat">Jakarta Barat</option>
+                  <option value="Jakarta Timur">Jakarta Timur</option>
+                  <option value="Jakarta Utara">Jakarta Utara</option>
+                  <option value="Bogor">Bogor</option>
+                  <option value="Depok">Depok</option>
+                  <option value="Tangerang">Tangerang</option>
+                  <option value="Tangerang Selatan">Tangerang Selatan</option>
+                  <option value="Bekasi">Bekasi</option>
+                </optgroup>
+                <optgroup label="Jawa Barat, Jawa Tengah, DIY & Jawa Timur">
+                  <option value="Bandung">Bandung</option>
+                  <option value="Cimahi">Cimahi</option>
+                  <option value="Cirebon">Cirebon</option>
+                  <option value="Tasikmalaya">Tasikmalaya</option>
+                  <option value="Semarang">Semarang</option>
+                  <option value="Yogyakarta">Yogyakarta</option>
+                  <option value="Surakarta / Solo">Surakarta / Solo</option>
+                  <option value="Purwokerto">Purwokerto</option>
+                  <option value="Surabaya">Surabaya</option>
+                  <option value="Malang">Malang</option>
+                  <option value="Sidoarjo">Sidoarjo</option>
+                </optgroup>
+                <optgroup label="Sumatera">
+                  <option value="Medan">Medan</option>
+                  <option value="Palembang">Palembang</option>
+                  <option value="Pekanbaru">Pekanbaru</option>
+                  <option value="Batam">Batam</option>
+                  <option value="Padang">Padang</option>
+                  <option value="Bandar Lampung">Bandar Lampung</option>
+                  <option value="Banda Aceh">Banda Aceh</option>
+                </optgroup>
+                <optgroup label="Bali, Nusa Tenggara, Kalimantan, Sulawesi & Papua">
+                  <option value="Denpasar">Denpasar</option>
+                  <option value="Mataram">Mataram</option>
+                  <option value="Kupang">Kupang</option>
+                  <option value="Balikpapan">Balikpapan</option>
+                  <option value="Samarinda">Samarinda</option>
+                  <option value="Banjarmasin">Banjarmasin</option>
+                  <option value="Pontianak">Pontianak</option>
+                  <option value="Makassar">Makassar</option>
+                  <option value="Manado">Manado</option>
+                  <option value="Kendari">Kendari</option>
+                  <option value="Ambon">Ambon</option>
+                  <option value="Jayapura">Jayapura</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-primary-50 border border-primary-200 rounded-xl p-3 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-primary-700 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-wallet text-sm"></i>
+            </div>
+            <div class="text-xs text-slate-700">
+              Sesi login tersimpan otomatis. Saldo awal <strong class="text-primary-800">HematPay Rp 250.000</strong> siap digunakan.
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-5 rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-bold text-sm shadow-blue-btn transition transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Masuk ke Toko</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. HEADER / NAVBAR MARKETPLACE BIRU ==================== -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-marketplace">
+    <!-- Top Info Bar -->
+    <div class="bg-navy-900 text-slate-200 text-xs py-1.5 px-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 bg-primary-700 text-white px-2.5 py-0.5 rounded font-bold">
+            <i class="fa-solid fa-store text-sky-200"></i>
+            <span>Admin Toko: Fadil Store</span>
+          </span>
+          <span class="hidden sm:inline text-slate-300">Official Brand, Fashion, Luxury, Kuliner & Minuman Segar</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="hidden md:inline">Kode Voucher: <strong class="text-sky-300 select-all">HEMAT2026</strong></span>
+          <button onclick="toggleSoundMute()" id="soundToggleBtn" class="hover:text-white flex items-center gap-1 cursor-pointer" title="Aktifkan/Matikan Efek Suara">
+            <i class="fa-solid fa-volume-high text-sky-400"></i>
+            <span class="hidden sm:inline">Suara: ON</span>
+          </button>
+          <button onclick="openOrderHistoryModal()" class="hover:text-white font-semibold flex items-center gap-1 cursor-pointer">
+            <i class="fa-solid fa-receipt text-sky-400"></i>
+            <span>Pesanan (<span id="orderCountBadge">0</span>)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Bar -->
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo Toko -->
+      <a href="#" onclick="playClickSound(); resetFilters(); return false;" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl bg-primary-700 text-white flex items-center justify-center text-lg shadow-blue-btn group-hover:bg-primary-800 transition">
+          <i class="fa-solid fa-bag-shopping"></i>
+        </div>
+        <div>
+          <span class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 block leading-none">
+            belanja<span class="text-primary-700">hemat</span>
+          </span>
+          <span class="text-[11px] font-semibold text-slate-500">Admin Toko: Fadil Store</span>
+        </div>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-xl">
+        <div class="relative flex items-center">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Cari Nike, Jordan, Hermès, Rolex, Kemeja, Dimsum..."
+            class="w-full pl-4 pr-12 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary-600 focus:border-primary-600 transition"
+          />
+          <button
+            onclick="playClickSound(); applyFilters();"
+            aria-label="Cari produk"
+            class="absolute right-1.5 w-9 h-8 rounded-lg bg-primary-700 hover:bg-primary-800 text-white flex items-center justify-center text-xs transition cursor-pointer"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Controls: HematPay, Cart, Account & Logout -->
+      <div class="order-2 md:order-3 flex items-center gap-2 sm:gap-2.5">
+        <!-- Dompet HematPay -->
+        <button
+          onclick="openWalletModal()"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary-50 hover:bg-primary-100 border border-primary-200 transition cursor-pointer group"
+          title="Isi Ulang Saldo HematPay"
+        >
+          <div class="w-7 h-7 rounded-lg bg-primary-700 text-white flex items-center justify-center text-xs">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <div class="text-left">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-primary-700 leading-none">HematPay</div>
+            <div id="headerWalletBalance" class="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight">Rp 250.000</div>
+          </div>
+          <span class="w-5 h-5 rounded-md bg-primary-700 text-white text-xs flex items-center justify-center font-bold group-hover:scale-105 transition">
+            +
+          </span>
+        </button>
+
+        <!-- Keranjang -->
+        <button
+          id="navbarCartBtn"
+          onclick="toggleCartDrawer(true)"
+          class="relative px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-2xs transition flex items-center gap-2 cursor-pointer"
+          aria-label="Keranjang Belanja"
+        >
+          <i class="fa-solid fa-cart-shopping text-primary-700 text-base"></i>
+          <span class="hidden lg:inline text-xs font-bold">Keranjang</span>
+          <span
+            id="cartBadge"
+            class="min-w-[20px] h-5 px-1.5 rounded-full bg-primary-700 text-white text-[11px] font-extrabold flex items-center justify-center"
+          >
+            0
+          </span>
+        </button>
+
+        <!-- Profil & Tombol Logout -->
+        <div class="flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-xl bg-slate-100 border border-slate-200">
+          <div id="userAvatarInitial" class="w-7 h-7 rounded-lg bg-navy-900 text-white font-bold text-xs flex items-center justify-center">
+            U
+          </div>
+          <div class="hidden sm:block text-left pr-1">
+            <div id="headerUserName" class="text-xs font-bold text-slate-900 max-w-[85px] truncate">Pengguna</div>
+            <div id="headerUserCity" class="text-[10px] text-slate-500 max-w-[85px] truncate">Indonesia</div>
+          </div>
+          <button
+            onclick="openLogoutConfirmModal()"
+            class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
+            title="Keluar dari Akun"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden md:inline">Logout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. KONTEN UTAMA ALA MARKETPLACE TOKOHALU.ID ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- A. BANNER SLIDER BRAND MEWAH & TRENDING -->
+    <section class="relative rounded-2xl overflow-hidden shadow-marketplace bg-navy-950 text-white">
+      <div id="heroSlidesContainer" class="relative min-h-[245px] sm:min-h-[265px]">
+        <!-- Slide 1: Luxury & Haute Couture -->
+        <div class="hero-slide transition-opacity duration-500 p-6 sm:p-8 bg-gradient-to-r from-navy-950 via-primary-900 to-primary-700 flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-sky-200">
+              <i class="fa-solid fa-crown text-amber-300"></i>
+              <span>Pesta Belanja Branded • Admin Toko: Fadil Store</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight">
+              Koleksi Luxury & Streetwear Kelas Dunia
+            </h2>
+            <p class="text-blue-100 text-xs sm:text-sm leading-relaxed">
+              Isi saldo <strong>HematPay</strong> gratis & instan, lalu miliki koleksi ikonik mulai dari <strong>HERMÈS, LOUIS VUITTON, GUCCI, ROLEX, LEICA</strong> hingga sneakers hype.
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="px-2.5 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-extrabold tracking-wider">HERMÈS</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-extrabold tracking-wider">LOUIS VUITTON</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-extrabold tracking-wider">GUCCI</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-extrabold tracking-wider">ROLEX</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-extrabold tracking-wider">LEICA</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-extrabold tracking-wider">APPLE</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button onclick="selectCategory('Barang Mewah')" class="px-4 py-2.5 rounded-xl bg-white text-primary-800 hover:bg-blue-50 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+                Belanja Barang Mewah
+              </button>
+              <button onclick="openWalletModal()" class="px-4 py-2.5 rounded-xl bg-primary-600/60 hover:bg-primary-600 border border-white/30 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                + Isi Saldo HematPay
+              </button>
+            </div>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-3 shrink-0">
+            <div class="w-40 h-40 lg:w-44 lg:h-44 rounded-2xl bg-white p-2 shadow-xl rotate-2">
+              <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=500&q=80" alt="Tas Kulit Luxury" class="w-full h-full object-cover rounded-xl" />
+            </div>
+            <div class="w-36 h-36 lg:w-40 lg:h-40 rounded-2xl bg-white p-2 shadow-xl -rotate-3 hidden md:block">
+              <img src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=500&q=80" alt="Jam Tangan Luxury" class="w-full h-full object-cover rounded-xl" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2: Sneakers Hype & Outfit -->
+        <div class="hero-slide hidden transition-opacity duration-500 p-6 sm:p-8 bg-gradient-to-r from-primary-800 via-blue-700 to-sky-600 flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-white">
+              <i class="fa-solid fa-fire text-amber-300"></i>
+              <span>Sneakers & Streetwear Drop 2026</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight">
+              Sneakers Branded & Outfit Harian Terlengkap
+            </h2>
+            <p class="text-blue-50 text-xs sm:text-sm leading-relaxed">
+              Temukan koleksi original look dari <strong>NIKE, AIR JORDAN, ADIDAS, NEW BALANCE, BALENCIAGA</strong>, kemeja flanel, hoodie heavyweight, celana cargo, hingga gesper kulit premium.
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="px-2.5 py-1 rounded-md bg-navy-900/40 border border-white/25 text-[11px] font-extrabold tracking-wider">NIKE</span>
+              <span class="px-2.5 py-1 rounded-md bg-navy-900/40 border border-white/25 text-[11px] font-extrabold tracking-wider">AIR JORDAN</span>
+              <span class="px-2.5 py-1 rounded-md bg-navy-900/40 border border-white/25 text-[11px] font-extrabold tracking-wider">ADIDAS</span>
+              <span class="px-2.5 py-1 rounded-md bg-navy-900/40 border border-white/25 text-[11px] font-extrabold tracking-wider">NEW BALANCE</span>
+              <span class="px-2.5 py-1 rounded-md bg-navy-900/40 border border-white/25 text-[11px] font-extrabold tracking-wider">BALENCIAGA</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button onclick="selectCategory('Sneakers Branded')" class="px-4 py-2.5 rounded-xl bg-white text-primary-800 hover:bg-blue-50 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+                Lihat Koleksi Sneakers
+              </button>
+              <button onclick="selectCategory('Kemeja & Hoodie')" class="px-4 py-2.5 rounded-xl bg-navy-900/40 hover:bg-navy-900/60 border border-white/30 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                Kemeja & Hoodie
+              </button>
+            </div>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-3 shrink-0">
+            <div class="w-40 h-40 lg:w-44 lg:h-44 rounded-2xl bg-white p-2 shadow-xl -rotate-2">
+              <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=80" alt="Nike Sneakers" class="w-full h-full object-cover rounded-xl" />
+            </div>
+            <div class="w-36 h-36 lg:w-40 lg:h-40 rounded-2xl bg-white p-2 shadow-xl rotate-3 hidden md:block">
+              <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=500&q=80" alt="Hoodie Streetwear" class="w-full h-full object-cover rounded-xl" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3: Kuliner & Minuman Segar -->
+        <div class="hero-slide hidden transition-opacity duration-500 p-6 sm:p-8 bg-gradient-to-r from-slate-900 via-primary-900 to-indigo-800 flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-sky-200">
+              <i class="fa-solid fa-utensils text-sky-300"></i>
+              <span>Jajanan Viral & Minuman Kekinian</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight">
+              Dimsum Mentai, Basreng Pedas & Kopi Susu Gula Aren
+            </h2>
+            <p class="text-blue-100 text-xs sm:text-sm leading-relaxed">
+              Pesan camilan dan minuman favorit langsung dari <strong>Fadil Store</strong>. Bayar praktis pakai <strong>QRIS Barcode</strong>, <strong>HematPay</strong>, atau <strong>Cash / COD</strong>.
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button onclick="selectCategory('Makanan')" class="px-4 py-2.5 rounded-xl bg-white text-primary-800 hover:bg-blue-50 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+                Pesan Makanan
+              </button>
+              <button onclick="selectCategory('Minuman')" class="px-4 py-2.5 rounded-xl bg-primary-600/60 hover:bg-primary-600 border border-white/30 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                Pesan Minuman
+              </button>
+            </div>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-3 shrink-0">
+            <div class="w-40 h-40 lg:w-44 lg:h-44 rounded-2xl bg-white p-2 shadow-xl rotate-2">
+              <img src="https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=500&q=80" alt="Dimsum Mentai" class="w-full h-full object-cover rounded-xl" />
+            </div>
+            <div class="w-36 h-36 lg:w-40 lg:h-40 rounded-2xl bg-white p-2 shadow-xl -rotate-2 hidden md:block">
+              <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80" alt="Kopi Susu" class="w-full h-full object-cover rounded-xl" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontrol Geser Banner & Indikator Titik -->
+      <button onclick="changeHeroSlide(-1)" aria-label="Slide sebelumnya" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center text-xs transition cursor-pointer">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button onclick="changeHeroSlide(1)" aria-label="Slide berikutnya" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center text-xs transition cursor-pointer">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2">
+        <button onclick="goToHeroSlide(0)" class="hero-dot w-6 h-1.5 rounded-full bg-white transition-all cursor-pointer"></button>
+        <button onclick="goToHeroSlide(1)" class="hero-dot w-2 h-1.5 rounded-full bg-white/45 transition-all cursor-pointer"></button>
+        <button onclick="goToHeroSlide(2)" class="hero-dot w-2 h-1.5 rounded-full bg-white/45 transition-all cursor-pointer"></button>
+      </div>
+    </section>
+
+    <!-- B. GRID 8 IKON KATEGORI CEPAT ALA TOKOHALU.ID -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-marketplace">
+      <div class="grid grid-cols-4 sm:grid-cols-8 gap-2.5 sm:gap-3">
+        <button data-cat="Semua" onclick="selectCategory('Semua')" class="cat-icon-btn group flex flex-col items-center text-center gap-1.5 p-2 rounded-xl bg-primary-50 border border-primary-200 transition cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-primary-700 text-white flex items-center justify-center text-base shadow-xs group-hover:scale-105 transition">
+            <i class="fa-solid fa-border-all"></i>
+          </div>
+          <span class="text-[11px] font-bold text-primary-900 leading-tight">Semua Produk</span>
+        </button>
+
+        <button data-cat="Flash Sale" onclick="selectCategory('Flash Sale')" class="cat-icon-btn group flex flex-col items-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 border border-transparent transition cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center text-base group-hover:scale-105 transition">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Flash Sale</span>
+        </button>
+
+        <button data-cat="Kemeja & Hoodie" onclick="selectCategory('Kemeja & Hoodie')" class="cat-icon-btn group flex flex-col items-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 border border-transparent transition cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-blue-50 text-primary-700 border border-blue-200 flex items-center justify-center text-base group-hover:scale-105 transition">
+            <i class="fa-solid fa-shirt"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Kemeja & Hoodie</span>
+        </button>
+
+        <button data-cat="Sneakers Branded" onclick="selectCategory('Sneakers Branded')" class="cat-icon-btn group flex flex-col items-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 border border-transparent transition cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center text-base group-hover:scale-105 transition">
+            <i class="fa-solid fa-shoe-prints"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Sneakers Branded</span>
+        </button>
+
+        <button data-cat="Celana & Gesper" onclick="selectCategory('Celana & Gesper')" class="cat-icon-btn group flex flex-col items-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 border border-transparent transition cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center text-base group-hover:scale-105 transition">
+            <i class="fa-solid fa-vest-patches"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Celana & Gesper</span>
+        </button>
+
+        <button data-cat="Barang Mewah" onclick="selectCategory('Barang Mewah')" class="cat-icon-btn group flex flex-col items-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 border border-transparent transition cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-700 border border-purple-200 flex items-center justify-center text-base group-hover:scale-105 transition">
+            <i class="fa-solid fa-gem"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Barang Mewah</span>
+        </button>
+
+        <button data-cat="Makanan" onclick="selectCategory('Makanan')" class="cat-icon-btn group flex flex-col items-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 border border-transparent transition cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center text-base group-hover:scale-105 transition">
+            <i class="fa-solid fa-burger"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Makanan</span>
+        </button>
+
+        <button data-cat="Minuman" onclick="selectCategory('Minuman')" class="cat-icon-btn group flex flex-col items-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 border border-transparent transition cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center text-base group-hover:scale-105 transition">
+            <i class="fa-solid fa-mug-hot"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Minuman</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- C. SECTION FLASH SALE DENGAN LIVE COUNTDOWN & PROGRESS BAR TERJUAL -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-marketplace space-y-3.5 border-t-4 border-primary-700">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-1.5 font-display font-extrabold text-base sm:text-lg text-primary-800">
+            <i class="fa-solid fa-bolt text-amber-500"></i>
+            <span>FLASH SALE</span>
+          </div>
+          <div class="flex items-center gap-1 text-xs font-extrabold">
+            <span id="fsHours" class="px-2 py-1 rounded bg-navy-900 text-white font-mono">02</span>
+            <span class="text-navy-900">:</span>
+            <span id="fsMinutes" class="px-2 py-1 rounded bg-navy-900 text-white font-mono">45</span>
+            <span class="text-navy-900">:</span>
+            <span id="fsSeconds" class="px-2 py-1 rounded bg-primary-700 text-white font-mono">30</span>
+          </div>
+        </div>
+
+        <button onclick="selectCategory('Flash Sale')" class="text-xs font-bold text-primary-700 hover:text-primary-900 flex items-center gap-1 cursor-pointer">
+          <span>Lihat Semua Flash Sale</span>
+          <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        </button>
+      </div>
+
+      <div id="flashSaleStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <!-- Dirender melalui JS -->
+      </div>
+    </section>
+
+    <!-- D. BAR FILTER & URUTKAN REKOMENDASI -->
+    <section id="catalogSection" class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-marketplace flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-5 rounded-full bg-primary-700"></span>
+        <h3 id="activeCategoryTitle" class="font-display font-extrabold text-sm sm:text-base text-slate-900">
+          Rekomendasi Pilihan — Semua Produk
+        </h3>
+        <span id="productCountText" class="text-xs font-semibold text-slate-500">(38 produk)</span>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2.5">
+        <select
+          id="sortSelect"
+          onchange="playClickSound(); applyFilters();"
+          class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-600 cursor-pointer"
+        >
+          <option value="featured">Terlaris</option>
+          <option value="price-asc">Harga Terendah</option>
+          <option value="price-desc">Harga Tertinggi</option>
+          <option value="stock-desc">Sisa Stok Terbanyak</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- E. GRID KATALOG PRODUK LENGKAP -->
+    <section>
+      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4">
+        <!-- Dirender melalui JS -->
+      </div>
+
+      <div id="emptyState" class="hidden bg-white rounded-2xl p-12 text-center shadow-marketplace">
+        <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3 block"></i>
+        <h3 class="font-display font-bold text-base text-slate-800">Produk tidak ditemukan</h3>
+        <p class="text-slate-500 text-xs mt-1">Coba gunakan kata kunci lain atau tampilkan semua produk.</p>
+        <button onclick="playClickSound(); resetFilters();" class="mt-4 px-4 py-2 rounded-xl bg-primary-700 text-white text-xs font-bold cursor-pointer">
+          Tampilkan Semua Produk
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 4. FOOTER ==================== -->
+  <footer class="mt-10 bg-white border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-primary-700 text-white flex items-center justify-center">
+          <i class="fa-solid fa-bag-shopping"></i>
+        </div>
+        <div>
+          <strong class="text-slate-900 font-display text-sm">belanjahemat</strong>
+          <span class="block text-[11px] text-primary-700 font-bold">Admin Toko: Fadil Store</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="px-2.5 py-1 rounded bg-slate-100 font-semibold">QRIS Barcode</span>
+        <span class="px-2.5 py-1 rounded bg-slate-100 font-semibold">HematPay</span>
+        <span class="px-2.5 py-1 rounded bg-slate-100 font-semibold">Cash / COD</span>
+      </div>
+      <div class="text-slate-500">&copy; 2026 belanjahemat — Fadil Store</div>
+    </div>
+  </footer>
+
+  <!-- ==================== 5. MODAL DETAIL PRODUK ==================== -->
+  <div id="productDetailModal" class="modal-backdrop fixed inset-0 z-40 hidden overflow-y-auto bg-slate-900/65 backdrop-blur-xs p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="modal-panel bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl border border-slate-200 my-auto">
+        <div id="detailModalContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. DRAWER KERANJANG BELANJA ==================== -->
+  <div id="cartOverlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-slate-200"
+  >
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" title="Kembali">
+          <i class="fa-solid fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <h3 class="font-display font-extrabold text-slate-900 text-sm sm:text-base">Keranjang Belanja</h3>
+          <p class="text-[11px] text-slate-500">Admin Toko: Fadil Store</p>
+        </div>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-lg bg-white hover:bg-rose-50 hover:text-rose-600 border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer" title="Tutup">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+    <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+      <div>
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="voucherInput"
+            placeholder="Kode voucher (HEMAT2026)"
+            class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-primary-600"
+          />
+          <button onclick="applyVoucher()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+            Pakai
+          </button>
+        </div>
+        <p id="voucherStatusText" class="text-[11px] mt-1 font-bold hidden"></p>
+      </div>
+
+      <div class="space-y-1 text-xs">
+        <div class="flex justify-between text-slate-600">
+          <span>Subtotal Produk</span>
+          <span id="cartSubtotalText" class="font-bold text-slate-900">Rp 0</span>
+        </div>
+        <div id="cartDiscountRow" class="hidden justify-between text-primary-700 font-bold">
+          <span>Diskon Voucher</span>
+          <span id="cartDiscountText">- Rp 0</span>
+        </div>
+        <div class="flex justify-between text-sm pt-2 border-t border-slate-200">
+          <span class="font-bold text-slate-900">Total Belanja</span>
+          <span id="cartTotalText" class="font-display font-extrabold text-lg text-primary-700">Rp 0</span>
+        </div>
+      </div>
+
+      <button
+        id="proceedCheckoutBtn"
+        onclick="openCheckoutModal()"
+        disabled
+        class="w-full py-3 rounded-xl bg-primary-700 hover:bg-primary-800 disabled:bg-slate-300 text-white font-bold text-sm shadow-blue-btn disabled:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+      >
+        <span>Checkout Sekarang</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== 7. MODAL TOP UP HEMATPAY (SCROLLABLE, TOMBOL X JELAS & SUARA KOIN) ==================== -->
+  <div id="walletModal" class="modal-backdrop fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/65 backdrop-blur-xs p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="modal-panel bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border border-slate-200 my-auto">
+        <!-- Sticky Header agar Tombol Kembali dan X selalu terlihat -->
+        <div class="sticky top-0 z-10 bg-primary-800 text-white px-4 py-3 flex items-center justify-between border-b border-primary-700">
+          <button
+            type="button"
+            onclick="closeWalletModal()"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold transition cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Kembali</span>
+          </button>
+          <span class="font-display font-bold text-sm">Dompet Digital HematPay</span>
+          <button
+            type="button"
+            onclick="closeWalletModal()"
+            aria-label="Tutup"
+            class="w-8 h-8 rounded-lg bg-white/15 hover:bg-rose-500 text-white flex items-center justify-center transition cursor-pointer"
+          >
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+
+        <div class="bg-gradient-to-r from-primary-800 to-primary-600 px-5 pb-5 pt-3 text-white">
+          <div class="bg-white/12 border border-white/20 rounded-xl p-4">
+            <div class="text-xs text-blue-100">Saldo Aktif HematPay</div>
+            <div id="modalWalletBalance" class="font-display text-2xl sm:text-3xl font-extrabold mt-0.5">Rp 250.000</div>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">
+              Pilih Nominal Isi Ulang Cepat
+            </label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="setTopupAmount(100000)" class="py-2 px-2 rounded-xl border border-slate-300 hover:border-primary-600 hover:bg-primary-50 text-xs font-bold text-slate-800 transition cursor-pointer">
+                + Rp 100 rb
+              </button>
+              <button type="button" onclick="setTopupAmount(500000)" class="py-2 px-2 rounded-xl border border-slate-300 hover:border-primary-600 hover:bg-primary-50 text-xs font-bold text-slate-800 transition cursor-pointer">
+                + Rp 500 rb
+              </button>
+              <button type="button" onclick="setTopupAmount(1000000)" class="py-2 px-2 rounded-xl border border-slate-300 hover:border-primary-600 hover:bg-primary-50 text-xs font-bold text-slate-800 transition cursor-pointer">
+                + Rp 1 Juta
+              </button>
+              <button type="button" onclick="setTopupAmount(5000000)" class="py-2 px-2 rounded-xl border border-slate-300 hover:border-primary-600 hover:bg-primary-50 text-xs font-bold text-slate-800 transition cursor-pointer">
+                + Rp 5 Juta
+              </button>
+              <button type="button" onclick="setTopupAmount(25000000)" class="py-2 px-2 rounded-xl border border-slate-300 hover:border-primary-600 hover:bg-primary-50 text-xs font-bold text-slate-800 transition cursor-pointer">
+                + Rp 25 Juta
+              </button>
+              <button type="button" onclick="setTopupAmount(100000000)" class="py-2 px-2 rounded-xl border border-slate-300 hover:border-primary-600 hover:bg-primary-50 text-xs font-bold text-slate-800 transition cursor-pointer">
+                + Rp 100 Juta
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="customTopupInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Nominal Isi Ulang (Rp)
+            </label>
+            <input
+              type="number"
+              id="customTopupInput"
+              min="10000"
+              step="5000"
+              value="500000"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-display font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-600"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              Metode Isi Ulang
+            </label>
+            <select id="topupMethodSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800">
+              <option value="Transfer Bank / Virtual Account">Transfer Bank / Virtual Account (Gratis Admin)</option>
+              <option value="Minimarket Alfamart / Indomaret">Minimarket Alfamart / Indomaret</option>
+              <option value="Setor Tunai di Fadil Store">Setor Tunai di Fadil Store</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onclick="processTopUp()"
+            class="w-full py-3 rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-extrabold text-sm shadow-blue-btn transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <i class="fa-solid fa-circle-plus"></i>
+            <span>Isi Saldo HematPay Sekarang</span>
+          </button>
+
+          <div class="pt-2 border-t border-slate-200">
+            <div class="text-[11px] font-bold text-slate-500 uppercase mb-2">Mutasi Saldo Terakhir</div>
+            <div id="walletHistoryList" class="max-h-28 overflow-y-auto space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. MODAL CHECKOUT & PEMBAYARAN ALA TOKOHALU.ID ==================== -->
+  <div id="checkoutModal" class="modal-backdrop fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/70 backdrop-blur-xs p-3 sm:p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="modal-panel bg-white w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl border border-slate-200 my-auto">
+        <!-- Header Checkout -->
+        <div class="px-5 py-3.5 bg-navy-900 text-white flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              onclick="closeCheckoutModal()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer"
+            >
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Kembali</span>
+            </button>
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-sky-300 font-bold block">Admin Toko: Fadil Store</span>
+              <h3 class="font-display text-base sm:text-lg font-extrabold leading-tight">Checkout</h3>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="closeCheckoutModal()"
+            class="w-8 h-8 rounded-lg bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition cursor-pointer"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Body Checkout -->
+        <div class="p-4 sm:p-6 space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Kolom Kiri (7 Kolom): Alamat Pengiriman (KOSONG) & Daftar Barang -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                <div class="address-stripe"></div>
+                <div class="p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                      <i class="fa-solid fa-location-dot text-primary-700 mr-1"></i>Dikirim Ke (Alamat Penerima)
+                    </span>
+                    <span class="text-[11px] text-rose-600 font-semibold">*Wajib diisi</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="checkoutRecipient" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Penerima</label>
+                      <input
+                        type="text"
+                        id="checkoutRecipient"
+                        value=""
+                        class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-600"
+                      />
+                    </div>
+                    <div>
+                      <label for="checkoutPhone" class="block text-[11px] font-bold text-slate-600 mb-1">No. WhatsApp / HP</label>
+                      <input
+                        type="tel"
+                        id="checkoutPhone"
+                        value=""
+                        class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-600"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="checkoutCity" class="block text-[11px] font-bold text-slate-600 mb-1">Kota Tujuan</label>
+                      <input
+                        type="text"
+                        id="checkoutCity"
+                        class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-600"
+                      />
+                    </div>
+                    <div>
+                      <label for="shippingSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Opsi Pengiriman</label>
+                      <select id="shippingSelect" onchange="updateCheckoutSummary()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800">
+                        <option value="0" selected>Hemat Express (Gratis Ongkir - Rp 0)</option>
+                        <option value="9000">Reguler Kargo (Rp 9.000)</option>
+                        <option value="18000">Same Day Instant (Rp 18.000)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="checkoutAddress" class="block text-[11px] font-bold text-slate-600 mb-1">Alamat Lengkap Pengiriman</label>
+                    <textarea
+                      id="checkoutAddress"
+                      rows="2"
+                      class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-600"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Daftar Barang -->
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                  <span><i class="fa-solid fa-store text-primary-700 mr-1"></i>Fadil Store</span>
+                  <span id="coItemCountLabel" class="text-[11px] text-slate-500 font-semibold">0 pesanan</span>
+                </div>
+                <div id="checkoutItemsList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan (5 Kolom): Metode Pembayaran & Ringkasan -->
+            <div class="lg:col-span-5 space-y-3.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                <i class="fa-solid fa-credit-card text-primary-700 mr-1"></i>Metode Pembayaran
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onclick="selectPaymentMethod('hematpay')"
+                  id="payTab-hematpay"
+                  class="p-2.5 rounded-xl border-2 border-primary-700 bg-primary-50 text-center transition cursor-pointer"
+                >
+                  <i class="fa-solid fa-wallet text-base text-primary-700 block mb-1"></i>
+                  <span class="text-xs font-extrabold text-slate-900 block">HematPay</span>
+                  <span class="text-[10px] text-primary-700 font-semibold">Saldo</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="selectPaymentMethod('qris')"
+                  id="payTab-qris"
+                  class="p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-center transition cursor-pointer"
+                >
+                  <i class="fa-solid fa-qrcode text-base text-primary-600 block mb-1"></i>
+                  <span class="text-xs font-extrabold text-slate-900 block">QRIS</span>
+                  <span class="text-[10px] text-slate-500 font-semibold">Barcode</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="selectPaymentMethod('cash')"
+                  id="payTab-cash"
+                  class="p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-center transition cursor-pointer"
+                >
+                  <i class="fa-solid fa-money-bill-wave text-base text-emerald-600 block mb-1"></i>
+                  <span class="text-xs font-extrabold text-slate-900 block">Cash / COD</span>
+                  <span class="text-[10px] text-slate-500 font-semibold">Tunai</span>
+                </button>
+              </div>
+
+              <div id="paymentDetailBox" class="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs"></div>
+
+              <!-- Rincian Pembayaran -->
+              <div class="bg-navy-900 text-white rounded-xl p-3.5 space-y-1 text-xs">
+                <div class="flex justify-between text-slate-300">
+                  <span>Subtotal untuk produk</span>
+                  <span id="coSubtotal">Rp 0</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                  <span>Subtotal pengiriman</span>
+                  <span id="coShipping">Rp 0</span>
+                </div>
+                <div id="coDiscountRow" class="hidden justify-between text-sky-300 font-semibold">
+                  <span>Diskon voucher</span>
+                  <span id="coDiscount">- Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t border-slate-700">
+                  <span class="font-bold text-slate-200">Total Pembayaran</span>
+                  <span id="coGrandTotal" class="font-display text-lg font-extrabold text-sky-300">Rp 0</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="completeOrder()"
+                class="w-full py-3.5 px-4 rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-extrabold text-xs sm:text-sm shadow-blue-btn transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <i class="fa-solid fa-lock"></i>
+                <span id="confirmPayBtnText">Bayar Sekarang</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. MODAL STRUK PEMBAYARAN ==================== -->
+  <div id="receiptModal" class="modal-backdrop fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/70 backdrop-blur-xs p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="modal-panel bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border border-slate-200 my-auto">
+        <div class="bg-primary-700 p-5 text-white text-center relative">
+          <button onclick="closeReceiptModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <div class="w-12 h-12 rounded-full bg-white text-primary-700 text-xl flex items-center justify-center mx-auto mb-2 shadow">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h3 class="font-display text-lg font-extrabold">Pembayaran Berhasil!</h3>
+          <p class="text-xs text-blue-100 mt-0.5">belanjahemat • Admin Toko: Fadil Store</p>
+        </div>
+        <div id="receiptBody" class="p-5 space-y-3 text-xs"></div>
+        <div class="px-5 pb-5 flex gap-2">
+          <button onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-bold text-xs cursor-pointer">
+            Kembali ke Toko
+          </button>
+          <button onclick="closeReceiptModal(); setTimeout(openOrderHistoryModal, 260);" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer">
+            Riwayat Pesanan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. MODAL RIWAYAT PESANAN ==================== -->
+  <div id="orderHistoryModal" class="modal-backdrop fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/65 backdrop-blur-xs p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="modal-panel bg-white w-full max-w-xl rounded-2xl overflow-hidden shadow-2xl border border-slate-200 my-auto">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <div class="flex items-center gap-2.5">
+            <button onclick="closeOrderHistoryModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Kembali</span>
+            </button>
+            <div>
+              <h3 class="font-display font-extrabold text-slate-900 text-sm">Riwayat Pesanan</h3>
+              <p class="text-[11px] text-slate-500">Admin Toko: Fadil Store</p>
+            </div>
+          </div>
+          <button onclick="closeOrderHistoryModal()" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-600 text-slate-600 flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="orderHistoryList" class="p-5 max-h-[65vh] overflow-y-auto space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 11. MODAL KONFIRMASI LOGOUT ==================== -->
+  <div id="logoutConfirmModal" class="modal-backdrop fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/65 backdrop-blur-xs p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="modal-panel bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-slate-200 text-center my-auto space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 text-xl flex items-center justify-center mx-auto border border-rose-200">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-extrabold text-slate-900">Keluar dari Akun?</h3>
+          <p class="text-xs text-slate-500 mt-1">
+            Kamu akan keluar dari sesi <strong id="logoutUserLabel">Pengguna</strong> dan diarahkan ke halaman login.
+          </p>
+        </div>
+        <div class="flex gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="closeLogoutConfirmModal()"
+            class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition cursor-pointer"
+          >
+            Batal / Kembali
+          </button>
+          <button
+            type="button"
+            onclick="executeLogout()"
+            class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow transition cursor-pointer"
+          >
+            Ya, Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== WEB AUDIO API SOUND EFFECTS ====================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTopUpSound() {
+      if (isMuted) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const notes = [987.77, 1318.51, 1567.98];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.085);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.085);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.085 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.085 + 0.32);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.085);
+        osc.stop(now + idx * 0.085 + 0.34);
+      });
+    }
+
+    function playClickSound() {
+      if (isMuted) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
+
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    function toggleSoundMute() {
+      isMuted = !isMuted;
+      const btn = document.getElementById("soundToggleBtn");
+      btn.innerHTML = isMuted
+        ? `<i class="fa-solid fa-volume-xmark text-rose-400"></i><span class="hidden sm:inline">Suara: OFF</span>`
+        : `<i class="fa-solid fa-volume-high text-sky-400"></i><span class="hidden sm:inline">Suara: ON</span>`;
+      if (!isMuted) playClickSound();
+    }
+
+    // ==================== KATALOG 38 PRODUK LENGKAP & FOTO ASLI REALISTIS ====================
+    const defaultProducts = [
+      // 1. KEMEJA & HOODIE (8 PRODUK)
+      {
+        id: 1,
+        name: "Kemeja Flanel Kotak Premium Unisex Heavy Cotton",
+        brand: "UNIQLO / FADIL",
+        category: "Kemeja & Hoodie",
+        isFlashSale: false,
+        price: 135000,
+        originalPrice: 199000,
+        stock: 18,
+        sold: 840,
+        rating: 4.9,
+        location: "Bandung",
+        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=600&q=80",
+        variants: ["Navy Tartan (L)", "Merah Hitam (XL)", "Abu Misty (M)"],
+        desc: "Kemeja flanel bahan katun brushed lembut tidak panas, jahitan rantai rapi cocok dijadikan outer maupun kemeja harian."
+      },
+      {
+        id: 2,
+        name: "Kemeja Linen Oversize Resort Putih Lengan Panjang",
+        brand: "ZARA / LINEN",
+        category: "Kemeja & Hoodie",
+        isFlashSale: false,
+        price: 149000,
+        originalPrice: 229000,
+        stock: 14,
+        sold: 620,
+        rating: 4.9,
+        location: "Jakarta Selatan",
+        image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=600&q=80",
+        variants: ["Putih Bersih (L)", "Broken White (XL)", "Biru Muda (M)"],
+        desc: "Kemeja katun linen bertekstur adem dengan potongan relaxed oversize untuk tampilan rapi kasual."
+      },
+      {
+        id: 3,
+        name: "Kemeja Oxford Formal Slim Fit Navy Executive",
+        brand: "H&M / OXFORD",
+        category: "Kemeja & Hoodie",
+        isFlashSale: false,
+        price: 159000,
+        originalPrice: 245000,
+        stock: 12,
+        sold: 510,
+        rating: 4.8,
+        location: "Jakarta Pusat",
+        image: "https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&w=600&q=80",
+        variants: ["Navy Blue (L)", "Sky Blue (XL)", "Putih (M)"],
+        desc: "Kemeja oxford kerah button-down rapi dengan bahan katun tebal tidak mudah kusut untuk kerja maupun acara formal."
+      },
+      {
+        id: 4,
+        name: "Kemeja Batik Modern Slimfit Parang Kontemporer",
+        brand: "BATIK NUSANTARA",
+        category: "Kemeja & Hoodie",
+        isFlashSale: false,
+        price: 165000,
+        originalPrice: 250000,
+        stock: 15,
+        sold: 475,
+        rating: 4.9,
+        location: "Surakarta / Solo",
+        image: "https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?auto=format&fit=crop&w=600&q=80",
+        variants: ["Navy Gold (L)", "Hitam Sogan (XL)", "Biru Indigo (M)"],
+        desc: "Kemeja batik katun primisima berlapis furing halus, motif modern elegan untuk kondangan dan acara resmi."
+      },
+      {
+        id: 5,
+        name: "Kemeja Denim Washed Vintage Workwear",
+        brand: "LEVI'S STYLE",
+        category: "Kemeja & Hoodie",
+        isFlashSale: false,
+        price: 179000,
+        originalPrice: 269000,
+        stock: 9,
+        sold: 390,
+        rating: 4.8,
+        location: "Bandung",
+        image: "https://images.unsplash.com/photo-1589310243389-96a5483213a8?auto=format&fit=crop&w=600&q=80",
+        variants: ["Medium Wash (L)", "Dark Indigo (XL)"],
+        desc: "Kemeja denim 10oz lembut dengan dua saku dada dan kancing snap metalik bergaya klasik."
+      },
+      {
+        id: 6,
+        name: "Boxy Heavyweight Hoodie Fleece 380gsm",
+        brand: "ESSENTIALS / BOXY",
+        category: "Kemeja & Hoodie",
+        isFlashSale: true,
+        price: 169000,
+        originalPrice: 289000,
+        stock: 11,
+        sold: 912,
+        rating: 4.9,
+        location: "Bandung",
+        image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80",
+        variants: ["Hitam Pekat (L)", "Navy (XL)", "Abu Misty (L)"],
+        desc: "Hoodie potongan boxy fit super tebal 380gsm dengan hood double layer kokoh dan rib lengan rapat."
+      },
+      {
+        id: 7,
+        name: "Zip-Up Hoodie Streetwear Vintage Washed",
+        brand: "STÜSSY STYLE",
+        category: "Kemeja & Hoodie",
+        isFlashSale: false,
+        price: 185000,
+        originalPrice: 279000,
+        stock: 10,
+        sold: 540,
+        rating: 4.9,
+        location: "Jakarta Selatan",
+        image: "https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=600&q=80",
+        variants: ["Charcoal Washed (L)", "Navy Washed (XL)"],
+        desc: "Jaket hoodie resleting besi YKK dua arah dengan efek acid wash vintage dan kantong kanguru depan."
+      },
+      {
+        id: 8,
+        name: "Hoodie Pullover Minimalist Fleece Soft Navy",
+        brand: "NIKE SPORTSWEAR",
+        category: "Kemeja & Hoodie",
+        isFlashSale: false,
+        price: 195000,
+        originalPrice: 299000,
+        stock: 16,
+        sold: 680,
+        rating: 4.9,
+        location: "Tangerang",
+        image: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=600&q=80",
+        variants: ["Midnight Navy (L)", "Putih Tulang (XL)", "Hitam (M)"],
+        desc: "Pullover hoodie katun fleece lembut di kulit dengan potongan reguler nyaman untuk olahraga ringan maupun santai."
+      },
+
+      // 2. SNEAKERS BRANDED (6 PRODUK)
+      {
+        id: 9,
+        name: "Nike Air Jordan 1 Retro High OG Chicago Lost & Found",
+        brand: "NIKE / JORDAN",
+        category: "Sneakers Branded",
+        isFlashSale: true,
+        price: 1450000,
+        originalPrice: 2499000,
+        stock: 5,
+        sold: 328,
+        rating: 5.0,
+        location: "Jakarta Selatan",
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
+        variants: ["EU 40", "EU 41", "EU 42", "EU 43"],
+        desc: "Sneakers ikonik Air Jordan 1 High berbahan kulit premium dengan bantalan Air-Sole empuk dan box spesial."
+      },
+      {
+        id: 10,
+        name: "Nike Dunk Low Retro Panda Black White",
+        brand: "NIKE",
+        category: "Sneakers Branded",
+        isFlashSale: false,
+        price: 1190000,
+        originalPrice: 1750000,
+        stock: 8,
+        sold: 740,
+        rating: 4.9,
+        location: "Jakarta Barat",
+        image: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=600&q=80",
+        variants: ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43"],
+        desc: "Sepatu Nike Dunk Low kombinasi warna hitam putih klasik yang mudah dipadukan dengan berbagai outfit."
+      },
+      {
+        id: 11,
+        name: "Adidas Samba OG Cloud White Core Black Gum",
+        brand: "ADIDAS",
+        category: "Sneakers Branded",
+        isFlashSale: true,
+        price: 1290000,
+        originalPrice: 1900000,
+        stock: 6,
+        sold: 615,
+        rating: 4.9,
+        location: "Bandung",
+        image: "https://images.unsplash.com/photo-1518002171953-a080ee817e1f?auto=format&fit=crop&w=600&q=80",
+        variants: ["EU 40", "EU 41", "EU 42", "EU 43"],
+        desc: "Siluet klasik Adidas Samba OG berbahan kulit halus dengan detail suede T-toe dan sol karet gum cokelat."
+      },
+      {
+        id: 12,
+        name: "Adidas Campus 00s Dark Green Cloud White",
+        brand: "ADIDAS",
+        category: "Sneakers Branded",
+        isFlashSale: false,
+        price: 1250000,
+        originalPrice: 1850000,
+        stock: 7,
+        sold: 412,
+        rating: 4.9,
+        location: "Surabaya",
+        image: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80",
+        variants: ["EU 40", "EU 41", "EU 42"],
+        desc: "Sneakers skate era 2000-an dengan lidah sepatu tebal, tali lebar, dan upper suede premium."
+      },
+      {
+        id: 13,
+        name: "New Balance 550 White Grey Heritage Basketball",
+        brand: "NEW BALANCE",
+        category: "Sneakers Branded",
+        isFlashSale: false,
+        price: 1350000,
+        originalPrice: 2099000,
+        stock: 9,
+        sold: 495,
+        rating: 4.9,
+        location: "Jakarta Utara",
+        image: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=600&q=80",
+        variants: ["EU 40", "EU 41", "EU 42", "EU 43"],
+        desc: "Sepatu retro court New Balance 550 dengan kombinasi kulit putih bersih dan aksen abu-abu netral."
+      },
+      {
+        id: 14,
+        name: "Balenciaga Triple S Clear Sole Chunky Sneaker",
+        brand: "BALENCIAGA",
+        category: "Sneakers Branded",
+        isFlashSale: false,
+        price: 4850000,
+        originalPrice: 7500000,
+        stock: 3,
+        sold: 118,
+        rating: 5.0,
+        location: "Jakarta Selatan",
+        image: "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=600&q=80",
+        variants: ["EU 41", "EU 42", "EU 43"],
+        desc: "Sneakers chunky ikonik tiga lapis outsole transparan dengan detail bordir ukuran di ujung sepatu."
+      },
+
+      // 3. CELANA & GESPER MEWAH (6 PRODUK)
+      {
+        id: 15,
+        name: "Celana Cargo Parachute Y2K Baggy Tali Serut",
+        brand: "STREETWEAR STUDIO",
+        category: "Celana & Gesper",
+        isFlashSale: false,
+        price: 139000,
+        originalPrice: 210000,
+        stock: 14,
+        sold: 790,
+        rating: 4.9,
+        location: "Bandung",
+        image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=600&q=80",
+        variants: ["Hitam (30)", "Khaki (32)", "Olive (34)"],
+        desc: "Celana panjang kargo bahan parasut crinkle ringan dengan 6 saku fungsional dan stopper di bagian bawah."
+      },
+      {
+        id: 16,
+        name: "Celana Panjang Chino Slim Fit Stretch Khaki",
+        brand: "UNIQLO / CHINO",
+        category: "Celana & Gesper",
+        isFlashSale: false,
+        price: 149000,
+        originalPrice: 229000,
+        stock: 19,
+        sold: 860,
+        rating: 4.9,
+        location: "Depok",
+        image: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=600&q=80",
+        variants: ["Khaki (30)", "Navy (32)", "Hitam (32)", "Abu Tua (34)"],
+        desc: "Celana panjang katun twill stretch lentur dan rapi untuk ngantor, kuliah, maupun acara santai."
+      },
+      {
+        id: 17,
+        name: "Celana Pendek Boardshort Cargo Ripstop Outdoor",
+        brand: "PATAGONIA STYLE",
+        category: "Celana & Gesper",
+        isFlashSale: false,
+        price: 89000,
+        originalPrice: 145000,
+        stock: 22,
+        sold: 930,
+        rating: 4.8,
+        location: "Bandung",
+        image: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80",
+        variants: ["Navy (L)", "Hitam (XL)", "Cream (M)"],
+        desc: "Celana pendek selutut bahan ripstop cepat kering dengan pinggang karet elastis dan saku cargo samping."
+      },
+      {
+        id: 18,
+        name: "Celana Pendek Denim Raw Selvedge Washed Blue",
+        brand: "LEVI'S / DENIM",
+        category: "Celana & Gesper",
+        isFlashSale: false,
+        price: 119000,
+        originalPrice: 179000,
+        stock: 15,
+        sold: 510,
+        rating: 4.8,
+        location: "Tangerang",
+        image: "https://images.unsplash.com/photo-1565084888279-aca607ecce0c?auto=format&fit=crop&w=600&q=80",
+        variants: ["Blue Wash (30)", "Dark Denim (32)", "Hitam Washed (32)"],
+        desc: "Celana pendek jeans bahan denim non-stretch berkualitas dengan potongan reguler nyaman dipakai sehari-hari."
+      },
+      {
+        id: 19,
+        name: "Gesper Mewah Kulit Asli Buckle H-Gold Brushed",
+        brand: "HERMÈS STYLE",
+        category: "Celana & Gesper",
+        isFlashSale: true,
+        price: 450000,
+        originalPrice: 890000,
+        stock: 7,
+        sold: 342,
+        rating: 4.9,
+        location: "Jakarta Selatan",
+        image: "https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=600&q=80",
+        variants: ["Hitam / Gold Buckle (110cm)", "Cokelat / Silver Buckle (115cm)"],
+        desc: "Ikat pinggang kulit sapi asli reversible dua sisi (hitam & cokelat) dengan kepala gesper logam H-Gold mewah."
+      },
+      {
+        id: 20,
+        name: "Gesper Luxury Monogram Reversible Belt Matte Black",
+        brand: "LOUIS VUITTON STYLE",
+        category: "Celana & Gesper",
+        isFlashSale: false,
+        price: 420000,
+        originalPrice: 790000,
+        stock: 9,
+        sold: 285,
+        rating: 4.9,
+        location: "Jakarta Pusat",
+        image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
+        variants: ["Eclipse Black (110cm)", "Damier Graphite (115cm)"],
+        desc: "Gesper pria wanita motif monogram ikonik dengan buckle logam berlapis anti gores dan box eksklusif."
+      },
+
+      // 4. BARANG MEWAH & GADGET FLAGSHIP ALA TOKOHALU.ID (6 PRODUK)
+      {
+        id: 21,
+        name: "Tas Kulit Togo Leather Birkin 30cm Palladium Hardware",
+        brand: "HERMÈS PARIS",
+        category: "Barang Mewah",
+        isFlashSale: false,
+        price: 18500000,
+        originalPrice: 25000000,
+        stock: 2,
+        sold: 46,
+        rating: 5.0,
+        location: "Jakarta Selatan",
+        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80",
+        variants: ["Etoupe Gold", "Noir Black", "Sakura Pink"],
+        desc: "Tas tangan kulit togo bertekstur halus buatan tangan pengrajin ahli, lengkap dengan gembok kunci dan dustbag."
+      },
+      {
+        id: 22,
+        name: "Kamera Leica M9 Rangefinder Digital Full-Frame 18MP",
+        brand: "LEICA",
+        category: "Barang Mewah",
+        isFlashSale: true,
+        price: 12500000,
+        originalPrice: 16800000,
+        stock: 3,
+        sold: 64,
+        rating: 5.0,
+        location: "Jakarta Pusat",
+        image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80",
+        variants: ["Black Paint Body Only", "Kit Summicron 35mm f/2"],
+        desc: "Kamera rangefinder ikonik dengan sensor CCD full-frame menghasilkan karakter warna klasik khas Leica."
+      },
+      {
+        id: 23,
+        name: "Jam Tangan Rolex Submariner Date Oystersteel Ceramic",
+        brand: "ROLEX",
+        category: "Barang Mewah",
+        isFlashSale: false,
+        price: 15900000,
+        originalPrice: 21500000,
+        stock: 2,
+        sold: 52,
+        rating: 5.0,
+        location: "Jakarta Selatan",
+        image: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=600&q=80",
+        variants: ["Black Dial 41mm", "Hulk Green Bezel 41mm"],
+        desc: "Jam tangan otomatis tahan air dengan bezel keramik Cerachrom, kaca safir anti gores, dan rantai Oystersteel."
+      },
+      {
+        id: 24,
+        name: "iPhone 16 Pro Max 512GB Desert Titanium Garansi Resmi",
+        brand: "APPLE",
+        category: "Barang Mewah",
+        isFlashSale: true,
+        price: 19900000,
+        originalPrice: 24999000,
+        stock: 4,
+        sold: 386,
+        rating: 5.0,
+        location: "Jakarta Pusat",
+        image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80",
+        variants: ["Desert Titanium 512GB", "Natural Titanium 512GB"],
+        desc: "Smartphone flagship berbahan titanium ringan dengan chip A18 Pro, kamera ProRAW 48MP, dan layar Super Retina XDR."
+      },
+      {
+        id: 25,
+        name: "Sepeda Balap Carbon Roadbike Pro Aero Ultegra",
+        brand: "LOOK / CARBON",
+        category: "Barang Mewah",
+        isFlashSale: false,
+        price: 14200000,
+        originalPrice: 18500000,
+        stock: 2,
+        sold: 29,
+        rating: 5.0,
+        location: "Bandung",
+        image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=600&q=80",
+        variants: ["Frame Size 51 (M)", "Frame Size 54 (L)"],
+        desc: "Sepeda balap full carbon ultra ringan dengan groupset balap presisi tinggi dan wheelset aero profil tinggi."
+      },
+      {
+        id: 26,
+        name: "Dompet Kulit Cardholder GG Marmont Matelassé",
+        brand: "GUCCI",
+        category: "Barang Mewah",
+        isFlashSale: false,
+        price: 2450000,
+        originalPrice: 3600000,
+        stock: 6,
+        sold: 145,
+        rating: 4.9,
+        location: "Surabaya",
+        image: "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80",
+        variants: ["Black Leather Gold GG", "Navy Leather"],
+        desc: "Dompet kartu kulit lembut dengan jahitan chevron matelassé dan logo Double G berlapis emas antik."
+      },
+
+      // 5. MAKANAN (6 PRODUK)
+      {
+        id: 27,
+        name: "Paket Dimsum Mentai Lumer Isi 12 Pcs + Chili Oil",
+        brand: "DAPUR FADIL",
+        category: "Makanan",
+        isFlashSale: true,
+        price: 39000,
+        originalPrice: 55000,
+        stock: 24,
+        sold: 1420,
+        rating: 4.9,
+        location: "Depok",
+        image: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=600&q=80",
+        variants: ["Mentai Torch + Chili Oil", "Original Dimsum Ayam Udang"],
+        desc: "Dimsum ayam udang padat lembut disiram saus mentai gurih yang di-torch harum lengkap dengan chili oil pedas."
+      },
+      {
+        id: 28,
+        name: "Basreng Pedas Daun Jeruk Renyah Toples 500gr",
+        brand: "SNACK BANDUNG",
+        category: "Makanan",
+        isFlashSale: false,
+        price: 25000,
+        originalPrice: 38000,
+        stock: 35,
+        sold: 1890,
+        rating: 4.9,
+        location: "Bandung",
+        image: "https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=600&q=80",
+        variants: ["Extra Pedas Daun Jeruk", "Original Gurih Daun Jeruk"],
+        desc: "Bakso goreng ikan iris tipis super renyah tanpa keras dengan bumbu cabai asli dan irisan daun jeruk wangi."
+      },
+      {
+        id: 29,
+        name: "Brownies Fudgy Cokelat Belgia Lumer Panggang",
+        brand: "SWEET BAKERY",
+        category: "Makanan",
+        isFlashSale: false,
+        price: 45000,
+        originalPrice: 65000,
+        stock: 15,
+        sold: 760,
+        rating: 4.9,
+        location: "Bogor",
+        image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80",
+        variants: ["Topping Almond & Choco Chip", "Full Keju & Cokelat"],
+        desc: "Brownies panggang shiny crust dengan tekstur fudgy padat cokelat Belgia pekat yang lumer di mulut."
+      },
+      {
+        id: 30,
+        name: "Croffle Caramel Almond & Cokelat Box Isi 6 Pcs",
+        brand: "PARIS CROISSANT",
+        category: "Makanan",
+        isFlashSale: false,
+        price: 42000,
+        originalPrice: 58000,
+        stock: 12,
+        sold: 530,
+        rating: 4.8,
+        location: "Jakarta Selatan",
+        image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80",
+        variants: ["Mix Caramel, Cokelat & Matcha", "Original Maple Butter"],
+        desc: "Perpaduan renyah croissant butter dan waffle hangat dengan lapisan karamel serta saus celup pilihan."
+      },
+      {
+        id: 31,
+        name: "Rice Bowl Chicken Katsu Teriyaki & Salad Segar",
+        brand: "BENTO HEMAT",
+        category: "Makanan",
+        isFlashSale: false,
+        price: 24000,
+        originalPrice: 34000,
+        stock: 28,
+        sold: 980,
+        rating: 4.9,
+        location: "Bekasi",
+        image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80",
+        variants: ["Saus Teriyaki", "Saus Blackpepper", "Saus Mentai"],
+        desc: "Nasi pulen hangat dengan potongan ayam katsu fillet renyah, saus teriyaki gurih manis, dan salad mayones."
+      },
+      {
+        id: 32,
+        name: "Burger Double Beef Cheese & Kentang Goreng",
+        brand: "BURGER HOUSE",
+        category: "Makanan",
+        isFlashSale: false,
+        price: 32000,
+        originalPrice: 45000,
+        stock: 17,
+        sold: 640,
+        rating: 4.8,
+        location: "Tangerang Selatan",
+        image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80",
+        variants: ["Double Beef Cheese", "BBQ Smoked Beef"],
+        desc: "Roti bun brioche lembut dengan dua lapis patty daging sapi panggang, keju cheddar leleh, dan saus spesial."
+      },
+
+      // 6. MINUMAN (6 PRODUK)
+      {
+        id: 33,
+        name: "Es Kopi Susu Gula Aren Botol 1 Liter House Blend",
+        brand: "KOPI FADIL",
+        category: "Minuman",
+        isFlashSale: false,
+        price: 38000,
+        originalPrice: 52000,
+        stock: 22,
+        sold: 1150,
+        rating: 4.9,
+        location: "Bandung",
+        image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80",
+        variants: ["Normal Sweet (1L)", "Less Sugar (1L)"],
+        desc: "Kopi susu gula aren kemasan 1 liter untuk stok kulkas, menggunakan espresso 100% Arabika Robusta pilihan."
+      },
+      {
+        id: 34,
+        name: "Matcha Uji Ceremonial Latte Botol 500ml",
+        brand: "KYOTO MATCHA",
+        category: "Minuman",
+        isFlashSale: false,
+        price: 24000,
+        originalPrice: 32000,
+        stock: 20,
+        sold: 790,
+        rating: 4.9,
+        location: "Jakarta Selatan",
+        image: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80",
+        variants: ["Fresh Milk 500ml", "Oat Milk 500ml"],
+        desc: "Bubuk matcha hijau murni Uji Kyoto yang dikocok dengan susu segar creamy, harum dan menenangkan."
+      },
+      {
+        id: 35,
+        name: "Thai Tea Original Signature Creamy Botol 1 Liter",
+        brand: "BANGKOK TEA",
+        category: "Minuman",
+        isFlashSale: false,
+        price: 26000,
+        originalPrice: 36000,
+        stock: 26,
+        sold: 920,
+        rating: 4.8,
+        location: "Depok",
+        image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
+        variants: ["Original Thai Tea 1L", "Green Thai Tea 1L"],
+        desc: "Teh seduh pekat khas Thailand berpadu susu evaporasi creamy yang nikmat disajikan dengan es batu."
+      },
+      {
+        id: 36,
+        name: "Es Cokelat Hazelnut Belgian Cold Brew 500ml",
+        brand: "CHOCO CRAFT",
+        category: "Minuman",
+        isFlashSale: false,
+        price: 22000,
+        originalPrice: 30000,
+        stock: 25,
+        sold: 810,
+        rating: 4.9,
+        location: "Bekasi",
+        image: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=600&q=80",
+        variants: ["Dark Choco Hazelnut", "Classic Milk Choco"],
+        desc: "Minuman cokelat Belgia kental beraroma kacang hazelnut panggang yang lembut dan tidak terlalu manis."
+      },
+      {
+        id: 37,
+        name: "Lemon Tea Yuzu Madu Segar Botol 1 Liter",
+        brand: "FRESH CITRUS",
+        category: "Minuman",
+        isFlashSale: false,
+        price: 21000,
+        originalPrice: 29000,
+        stock: 29,
+        sold: 670,
+        rating: 4.8,
+        location: "Tangerang",
+        image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
+        variants: ["Botol 1 Liter", "Botol 500ml"],
+        desc: "Perpaduan teh melati harum dengan sari jeruk yuzu, perasan lemon segar, dan madu alami."
+      },
+      {
+        id: 38,
+        name: "Jus Jeruk Murni Peras Tanpa Gula Botol 500ml",
+        brand: "PURE JUICE",
+        category: "Minuman",
+        isFlashSale: false,
+        price: 19000,
+        originalPrice: 26000,
+        stock: 18,
+        sold: 540,
+        rating: 4.9,
+        location: "Bogor",
+        image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80",
+        variants: ["100% Murni Tanpa Gula", "Plus Madu Hutan"],
+        desc: "Sari buah jeruk peras segar kaya vitamin C tanpa tambahan air maupun pengawet buatan."
+      }
+    ];
+
+    // ==================== PERSISTENSI SESI & DATA DI LOCALSTORAGE ====================
+    const STORAGE_KEYS = {
+      USER: "bh_fadil_user_persist_v3",
+      WALLET: "bh_fadil_wallet_v3",
+      WALLET_HISTORY: "bh_fadil_wallet_hist_v3",
+      CART: "bh_fadil_cart_v3",
+      PRODUCTS: "bh_fadil_products_v3",
+      ORDERS: "bh_fadil_orders_v3"
+    };
+
+    let products = loadFromStorage(STORAGE_KEYS.PRODUCTS, JSON.parse(JSON.stringify(defaultProducts)));
+    let cart = loadFromStorage(STORAGE_KEYS.CART, []);
+    let currentUser = loadFromStorage(STORAGE_KEYS.USER, null); // null = belum login
+    let walletBalance = loadFromStorage(STORAGE_KEYS.WALLET, 250000);
+    let walletHistory = loadFromStorage(STORAGE_KEYS.WALLET_HISTORY, [
+      { title: "Saldo Awal Pengguna Baru", amount: 250000, type: "in", time: "Aktif" }
+    ]);
+    let orders = loadFromStorage(STORAGE_KEYS.ORDERS, []);
+
+    let selectedCategory = "Semua";
+    let appliedVoucher = null;
+    let selectedPayment = "hematpay";
+    let qrisTimerInterval = null;
+    let qrisSecondsLeft = 900;
+    let currentHeroSlide = 0;
+    let heroAutoInterval = null;
+
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveAllState() {
+      try {
+        if (currentUser) {
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(currentUser));
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.USER);
+        }
+        localStorage.setItem(STORAGE_KEYS.WALLET, JSON.stringify(walletBalance));
+        localStorage.setItem(STORAGE_KEYS.WALLET_HISTORY, JSON.stringify(walletHistory));
+        localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      } catch (e) {
+        // Abaikan jika browser membatasi storage
+      }
+    }
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    // ==================== ANIMASI BUKA & TUTUP MODAL HALUS ====================
+    function showModalAnimated(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.remove("hidden", "closing");
+    }
+
+    function hideModalAnimated(modalId, playBackSound = true) {
+      const el = document.getElementById(modalId);
+      if (!el || el.classList.contains("hidden")) return;
+      if (playBackSound) playClickSound();
+      el.classList.add("closing");
+      setTimeout(() => {
+        el.classList.add("hidden");
+        el.classList.remove("closing");
+      }, 260);
+    }
+
+    // ==================== HERO SLIDER & FLASH SALE TIMER ====================
+    function goToHeroSlide(index) {
+      const slides = document.querySelectorAll(".hero-slide");
+      const dots = document.querySelectorAll(".hero-dot");
+      if (!slides.length) return;
+
+      currentHeroSlide = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        if (i === currentHeroSlide) slide.classList.remove("hidden");
+        else slide.classList.add("hidden");
+      });
+      dots.forEach((dot, i) => {
+        if (i === currentHeroSlide) {
+          dot.className = "hero-dot w-6 h-1.5 rounded-full bg-white transition-all cursor-pointer";
+        } else {
+          dot.className = "hero-dot w-2 h-1.5 rounded-full bg-white/45 transition-all cursor-pointer";
+        }
+      });
+    }
+
+    function changeHeroSlide(delta) {
+      playClickSound();
+      goToHeroSlide(currentHeroSlide + delta);
+    }
+
+    function startHeroAutoSlide() {
+      if (heroAutoInterval) clearInterval(heroAutoInterval);
+      heroAutoInterval = setInterval(() => {
+        goToHeroSlide(currentHeroSlide + 1);
+      }, 5500);
+    }
+
+    function startFlashSaleCountdown() {
+      let totalSeconds = 2 * 3600 + 45 * 60 + 30;
+      setInterval(() => {
+        if (totalSeconds > 0) totalSeconds--;
+        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSeconds % 60).padStart(2, "0");
+        const elH = document.getElementById("fsHours");
+        const elM = document.getElementById("fsMinutes");
+        const elS = document.getElementById("fsSeconds");
+        if (elH) elH.textContent = h;
+        if (elM) elM.textContent = m;
+        if (elS) elS.textContent = s;
+      }, 1000);
+    }
+
+    // ==================== INISIALISASI HALAMAN & PERSISTENSI LOGIN ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      renderFlashSaleStrip();
+      renderProducts();
+      updateWalletUI();
+      updateCartUI();
+      startHeroAutoSlide();
+      startFlashSaleCountdown();
+      document.getElementById("orderCountBadge").textContent = orders.length;
+
+      // Cek sesi login tersimpan: jika sudah login, langsung masuk tanpa login ulang
+      if (currentUser && currentUser.name && currentUser.city) {
+        applyUserHeaderUI(currentUser);
+        document.getElementById("loginScreen").classList.add("hidden");
+      } else {
+        document.getElementById("loginNameInput").value = "";
+        document.getElementById("loginCitySelect").value = "";
+        showModalAnimated("loginScreen");
+      }
+
+      document.getElementById("searchInput").addEventListener("input", applyFilters);
+
+      // Submit Form Login
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById("loginNameInput").value.trim();
+        const cityVal = document.getElementById("loginCitySelect").value.trim();
+        if (!nameVal || !cityVal) {
+          showToast("Harap isi Nama Pengguna dan pilih Kota / Domisili.", "warning");
+          return;
+        }
+
+        currentUser = { name: nameVal, city: cityVal };
+        saveAllState();
+        applyUserHeaderUI(currentUser);
+        playTopUpSound();
+        hideModalAnimated("loginScreen", false);
+        showToast(`Selamat datang di belanjahemat, ${nameVal} (${cityVal})!`, "success");
+      });
+    });
+
+    function applyUserHeaderUI(user) {
+      document.getElementById("headerUserName").textContent = user.name;
+      document.getElementById("headerUserCity").textContent = user.city;
+      document.getElementById("userAvatarInitial").textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById("logoutUserLabel").textContent = user.name;
+    }
+
+    // ==================== LOGOUT ====================
+    function openLogoutConfirmModal() {
+      playClickSound();
+      if (currentUser) {
+        document.getElementById("logoutUserLabel").textContent = currentUser.name;
+      }
+      showModalAnimated("logoutConfirmModal");
+    }
+
+    function closeLogoutConfirmModal() {
+      hideModalAnimated("logoutConfirmModal");
+    }
+
+    function executeLogout() {
+      playClickSound();
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.USER);
+
+      const confirmEl = document.getElementById("logoutConfirmModal");
+      confirmEl.classList.add("hidden");
+      confirmEl.classList.remove("closing");
+
+      document.getElementById("loginNameInput").value = "";
+      document.getElementById("loginCitySelect").value = "";
+      showModalAnimated("loginScreen");
+      showToast("Berhasil keluar dari akun. Silakan login kembali.", "success");
+    }
+
+    // ==================== RENDER FLASH SALE STRIP ====================
+    function renderFlashSaleStrip() {
+      const strip = document.getElementById("flashSaleStrip");
+      if (!strip) return;
+
+      const flashItems = products.filter((p) => p.isFlashSale).slice(0, 6);
+      strip.innerHTML = flashItems
+        .map((p) => {
+          const disc = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+          const totalPool = p.sold + p.stock;
+          const soldPct = Math.min(95, Math.max(25, Math.round((p.sold / totalPool) * 100)));
+          const fallbackUrl = getFallbackPhoto(p.name);
+
+          return `
+            <div onclick="openProductDetail(${p.id})" class="rounded-xl border border-slate-200 hover:border-primary-500 bg-white overflow-hidden cursor-pointer transition group shadow-2xs">
+              <div class="relative aspect-square bg-slate-100 overflow-hidden">
+                <img
+                  src="${p.image}"
+                  alt="${p.name}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                />
+                <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-amber-400 text-navy-950 text-[10px] font-extrabold">
+                  -${disc}%
+                </span>
+              </div>
+              <div class="p-2.5 text-center space-y-1.5">
+                <div class="text-[11px] font-bold text-slate-800 truncate">${p.name}</div>
+                <div class="font-display text-xs sm:text-sm font-extrabold text-primary-700">${formatRupiah(p.price)}</div>
+                <div class="relative w-full h-3.5 rounded-full bg-primary-100 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-primary-700 to-blue-500 rounded-full" style="width: ${soldPct}%"></div>
+                  <span class="absolute inset-0 flex items-center justify-center text-[9px] font-extrabold text-white drop-shadow-xs">
+                    Sisa ${p.stock} • Terjual ${p.sold}
+                  </span>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // ==================== FILTER & RENDER KATALOG UTAMA ====================
+    function selectCategory(cat) {
+      playClickSound();
+      selectedCategory = cat;
+
+      document.querySelectorAll(".cat-icon-btn").forEach((btn) => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.add("bg-primary-50", "border-primary-200");
+          btn.classList.remove("border-transparent");
+        } else {
+          btn.classList.remove("bg-primary-50", "border-primary-200");
+          btn.classList.add("border-transparent");
+        }
+      });
+
+      const titleLabel = cat === "Semua" ? "Rekomendasi Pilihan — Semua Produk" : `Kategori: ${cat}`;
+      document.getElementById("activeCategoryTitle").textContent = titleLabel;
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("sortSelect").value = "featured";
+      selectCategory("Semua");
+    }
+
+    function applyFilters() {
+      const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+      const sortBy = document.getElementById("sortSelect").value;
+
+      let filtered = products.filter((p) => {
+        const matchCat =
+          selectedCategory === "Semua"
+            ? true
+            : selectedCategory === "Flash Sale"
+            ? p.isFlashSale
+            : p.category === selectedCategory;
+
+        const matchKey =
+          p.name.toLowerCase().includes(keyword) ||
+          p.brand.toLowerCase().includes(keyword) ||
+          p.category.toLowerCase().includes(keyword) ||
+          p.desc.toLowerCase().includes(keyword);
+
+        return matchCat && matchKey;
+      });
+
+      if (sortBy === "price-asc") filtered.sort((a, b) => a.price - b.price);
+      else if (sortBy === "price-desc") filtered.sort((a, b) => b.price - a.price);
+      else if (sortBy === "stock-desc") filtered.sort((a, b) => b.stock - a.stock);
+      else filtered.sort((a, b) => b.sold - a.sold);
+
+      renderProducts(filtered);
+    }
+
+    function getFallbackPhoto(name) {
+      const shortName = encodeURIComponent(name.slice(0, 18));
+      return `https://placehold.co/600x600/dbeafe/1e3a8a?text=${shortName}`;
+    }
+
+    function renderProducts(list = products) {
+      const grid = document.getElementById("productGrid");
+      const emptyState = document.getElementById("emptyState");
+      document.getElementById("productCountText").textContent = `(${list.length} produk)`;
+
+      if (list.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      grid.innerHTML = list
+        .map((p) => {
+          const discountPercent = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+          const isOutOfStock = p.stock <= 0;
+          const isLowStock = p.stock > 0 && p.stock <= 5;
+          const fallbackUrl = getFallbackPhoto(p.name);
+
+          let stockBadge = "";
+          if (isOutOfStock) {
+            stockBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Stok Habis</span>`;
+          } else if (isLowStock) {
+            stockBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Sisa stok: ${p.stock}</span>`;
+          } else {
+            stockBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary-50 text-primary-800 border border-primary-100 text-[10px] font-bold">Sisa stok: ${p.stock}</span>`;
+          }
+
+          return `
+            <article class="bg-white rounded-xl overflow-hidden product-card flex flex-col justify-between group">
+              <div>
+                <!-- Foto Produk Asli 1:1 -->
+                <div onclick="openProductDetail(${p.id})" class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer">
+                  <img
+                    src="${p.image}"
+                    alt="${p.name}"
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  />
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-navy-900/80 text-sky-200 text-[10px] font-extrabold tracking-wide backdrop-blur-xs">
+                    ${p.brand}
+                  </span>
+                  <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold shadow-xs">
+                    -${discountPercent}%
+                  </span>
+                  <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-white/90 text-slate-800 text-[10px] font-bold shadow-2xs">
+                    ${p.category}
+                  </span>
+                </div>
+
+                <!-- Detail Info -->
+                <div class="p-3 space-y-1.5">
+                  <h3 onclick="openProductDetail(${p.id})" class="text-xs sm:text-[13px] font-semibold text-slate-800 line-clamp-2 hover:text-primary-700 cursor-pointer leading-snug min-h-[2.4rem]">
+                    ${p.name}
+                  </h3>
+
+                  <div>
+                    <div class="font-display text-sm sm:text-base font-extrabold text-primary-700">${formatRupiah(p.price)}</div>
+                    <div class="text-[10px] text-slate-400 line-through">${formatRupiah(p.originalPrice)}</div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-1 pt-0.5">
+                    ${stockBadge}
+                    <span class="text-[10px] text-slate-500 font-medium">Terjual ${p.sold}</span>
+                  </div>
+
+                  <div class="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+                    <span class="flex items-center gap-1 font-semibold text-slate-700">
+                      <i class="fa-solid fa-star text-amber-400"></i> ${p.rating}
+                    </span>
+                    <span class="truncate max-w-[110px]"><i class="fa-solid fa-location-dot text-primary-600 mr-0.5"></i>${p.location}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tombol Keranjang -->
+              <div class="px-3 pb-3 pt-1">
+                <button
+                  onclick="handleAddToCart(event, ${p.id})"
+                  ${isOutOfStock ? "disabled" : ""}
+                  class="w-full py-2 px-3 rounded-lg bg-primary-700 hover:bg-primary-800 disabled:bg-slate-300 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <i class="fa-solid fa-cart-plus"></i>
+                  <span>${isOutOfStock ? "Habis" : "+ Keranjang"}</span>
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // ==================== MODAL DETAIL PRODUK ====================
+    function openProductDetail(productId) {
+      const p = products.find((item) => item.id === productId);
+      if (!p) return;
+      playClickSound();
+
+      const fallbackUrl = getFallbackPhoto(p.name);
+      const isOut = p.stock <= 0;
+
+      document.getElementById("detailModalContent").innerHTML = `
+        <div class="relative bg-slate-100 h-64 sm:h-72 overflow-hidden">
+          <img
+            src="${p.image}"
+            alt="${p.name}"
+            onerror="this.onerror=null;this.src='${fallbackUrl}';"
+            class="w-full h-full object-cover"
+          />
+          <button
+            onclick="closeProductDetail()"
+            class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/95 hover:bg-white text-slate-800 text-xs font-bold shadow cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Kembali</span>
+          </button>
+          <button
+            onclick="closeProductDetail()"
+            class="absolute top-3 right-3 w-8 h-8 rounded-lg bg-white/95 hover:bg-rose-500 hover:text-white text-slate-800 flex items-center justify-center shadow cursor-pointer"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded bg-navy-900 text-sky-200 font-extrabold">${p.brand}</span>
+                <span class="px-2.5 py-0.5 rounded bg-primary-50 text-primary-800 font-bold border border-primary-200">
+                  Sisa stok: ${p.stock} pcs
+                </span>
+              </div>
+              <span class="text-slate-500 font-semibold">
+                <i class="fa-solid fa-star text-amber-400"></i> ${p.rating} • Terjual ${p.sold} • ${p.location}
+              </span>
+            </div>
+            <h3 class="font-display text-lg font-extrabold text-slate-900 mt-2">${p.name}</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${p.desc}</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Varian / Ukuran</label>
+            <select id="detailVariantSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800">
+              ${p.variants.map((v) => `<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+            <div>
+              <div class="text-xs text-slate-400 line-through">${formatRupiah(p.originalPrice)}</div>
+              <div class="font-display text-xl font-extrabold text-primary-700">${formatRupiah(p.price)}</div>
+            </div>
+            <button
+              onclick="addFromDetailModal(event, ${p.id})"
+              ${isOut ? "disabled" : ""}
+              class="px-5 py-3 rounded-xl bg-primary-700 hover:bg-primary-800 disabled:bg-slate-300 text-white font-bold text-xs sm:text-sm shadow-blue-btn transition flex items-center gap-2 cursor-pointer"
+            >
+              <i class="fa-solid fa-cart-plus"></i>
+              <span>${isOut ? "Stok Habis" : "Tambah ke Keranjang"}</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      showModalAnimated("productDetailModal");
+    }
+
+    function closeProductDetail() {
+      hideModalAnimated("productDetailModal");
+    }
+
+    function addFromDetailModal(event, productId) {
+      const variant = document.getElementById("detailVariantSelect").value;
+      handleAddToCart(event, productId, variant);
+      hideModalAnimated("productDetailModal", false);
+    }
+
+    // ==================== ANIMASI BARANG TERBANG KE KERANJANG ====================
+    function triggerFlyToCartAnimation(startX, startY, imageUrl) {
+      const cartBtn = document.getElementById("navbarCartBtn");
+      if (!cartBtn) return;
+
+      const cartRect = cartBtn.getBoundingClientRect();
+      const targetX = cartRect.left + cartRect.width / 2 - 22;
+      const targetY = cartRect.top + cartRect.height / 2 - 22;
+
+      const flyer = document.createElement("div");
+      flyer.className = "flying-thumb w-12 h-12 bg-white";
+      flyer.innerHTML = `<img src="${imageUrl}" class="w-full h-full object-cover" />`;
+      flyer.style.left = `${startX - 24}px`;
+      flyer.style.top = `${startY - 24}px`;
+      flyer.style.opacity = "1";
+      flyer.style.transform = "scale(1.1)";
+
+      document.body.appendChild(flyer);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          flyer.style.left = `${targetX}px`;
+          flyer.style.top = `${targetY}px`;
+          flyer.style.transform = "scale(0.3) rotate(18deg)";
+          flyer.style.opacity = "0.25";
+        });
+      });
+
+      setTimeout(() => {
+        flyer.remove();
+        cartBtn.classList.remove("animate-cart-pop");
+        void cartBtn.offsetWidth;
+        cartBtn.classList.add("animate-cart-pop");
+      }, 660);
+    }
+
+    // ==================== KERANJANG BELANJA ====================
+    function handleAddToCart(event, productId, customVariant = null) {
+      const product = products.find((p) => p.id === productId);
+      if (!product || product.stock <= 0) {
+        showToast("Stok produk ini sedang habis.", "error");
+        return;
+      }
+
+      const variant = customVariant || product.variants[0];
+      const totalQtyInCart = cart
+        .filter((item) => item.productId === productId)
+        .reduce((sum, item) => sum + item.qty, 0);
+
+      if (totalQtyInCart + 1 > product.stock) {
+        showToast(`Maksimal pembelian tercapai. Sisa stok hanya ${product.stock} pcs.`, "warning");
+        return;
+      }
+
+      const existing = cart.find((item) => item.productId === productId && item.variant === variant);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ productId, variant, qty: 1 });
+      }
+
+      playClickSound();
+      const clickX = event && event.clientX ? event.clientX : window.innerWidth / 2;
+      const clickY = event && event.clientY ? event.clientY : window.innerHeight / 2;
+      triggerFlyToCartAnimation(clickX, clickY, product.image);
+
+      saveAllState();
+      updateCartUI();
+      showToast(`${product.name} ditambahkan ke keranjang.`, "success");
+    }
+
+    function changeCartQty(index, delta) {
+      const item = cart[index];
+      if (!item) return;
+      const product = products.find((p) => p.id === item.productId);
+      if (!product) return;
+
+      const newQty = item.qty + delta;
+      if (newQty <= 0) {
+        cart.splice(index, 1);
+      } else {
+        const otherVariantsQty = cart
+          .filter((c, i) => c.productId === item.productId && i !== index)
+          .reduce((sum, c) => sum + c.qty, 0);
+
+        if (otherVariantsQty + newQty > product.stock) {
+          showToast(`Sisa stok produk hanya ${product.stock} pcs.`, "warning");
+          return;
+        }
+        item.qty = newQty;
+      }
+      playClickSound();
+      saveAllState();
+      updateCartUI();
+    }
+
+    function removeCartItem(index) {
+      playClickSound();
+      cart.splice(index, 1);
+      saveAllState();
+      updateCartUI();
+    }
+
+    function applyVoucher() {
+      playClickSound();
+      const code = document.getElementById("voucherInput").value.trim().toUpperCase();
+      const statusText = document.getElementById("voucherStatusText");
+      statusText.classList.remove("hidden");
+
+      if (code === "HEMAT2026" || code === "FADILSTORE") {
+        appliedVoucher = { code, discount: 10000 };
+        statusText.textContent = `Voucher ${code} aktif! Potongan Rp 10.000.`;
+        statusText.className = "text-[11px] mt-1 font-bold text-primary-700";
+        showToast("Voucher potongan Rp 10.000 berhasil dipakai.", "success");
+      } else {
+        appliedVoucher = null;
+        statusText.textContent = "Kode voucher tidak valid. Gunakan: HEMAT2026";
+        statusText.className = "text-[11px] mt-1 font-bold text-rose-600";
+      }
+      updateCartUI();
+    }
+
+    function getCartTotals() {
+      let subtotal = 0;
+      let totalItems = 0;
+      cart.forEach((item) => {
+        const p = products.find((prod) => prod.id === item.productId);
+        if (p) {
+          subtotal += p.price * item.qty;
+          totalItems += item.qty;
+        }
+      });
+      const discount = appliedVoucher && subtotal >= 20000 ? appliedVoucher.discount : 0;
+      const totalAfterDiscount = Math.max(0, subtotal - discount);
+      return { subtotal, totalItems, discount, totalAfterDiscount };
+    }
+
+    function updateCartUI() {
+      const { subtotal, totalItems, discount, totalAfterDiscount } = getCartTotals();
+      document.getElementById("cartBadge").textContent = totalItems;
+
+      const container = document.getElementById("cartItemsContainer");
+      const checkoutBtn = document.getElementById("proceedCheckoutBtn");
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+            <i class="fa-solid fa-cart-shopping text-4xl text-slate-300 mb-3"></i>
+            <h4 class="font-display font-bold text-slate-800 text-sm">Keranjang Belanja Kosong</h4>
+            <p class="text-xs text-slate-500 mt-1">Pilih produk terlebih dahulu untuk melanjutkan checkout.</p>
+          </div>
+        `;
+        checkoutBtn.disabled = true;
+      } else {
+        checkoutBtn.disabled = false;
+        container.innerHTML = cart
+          .map((item, idx) => {
+            const p = products.find((prod) => prod.id === item.productId);
+            if (!p) return "";
+            const fallbackUrl = getFallbackPhoto(p.name);
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                <img
+                  src="${p.image}"
+                  alt="${p.name}"
+                  onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                  class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0"
+                />
+                <div class="flex-1 min-w-0">
+                  <div class="font-bold text-xs text-slate-900 truncate">${p.name}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${item.variant}</div>
+                  <div class="text-[10px] font-bold text-primary-700 mt-0.5">Sisa stok: ${p.stock} pcs</div>
+                  <div class="font-display font-extrabold text-xs text-slate-900 mt-1">${formatRupiah(p.price * item.qty)}</div>
+                </div>
+                <div class="flex flex-col items-end gap-2">
+                  <button onclick="removeCartItem(${idx})" class="text-slate-400 hover:text-rose-600 text-xs cursor-pointer" title="Hapus">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                  <div class="flex items-center gap-1 bg-white border border-slate-300 rounded-lg p-0.5">
+                    <button onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer">-</button>
+                    <span class="w-5 text-center text-xs font-extrabold">${item.qty}</span>
+                    <button onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded bg-primary-700 hover:bg-primary-800 text-white font-bold text-xs cursor-pointer">+</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("cartSubtotalText").textContent = formatRupiah(subtotal);
+      const discountRow = document.getElementById("cartDiscountRow");
+      if (discount > 0) {
+        discountRow.classList.remove("hidden");
+        discountRow.classList.add("flex");
+        document.getElementById("cartDiscountText").textContent = `- ${formatRupiah(discount)}`;
+      } else {
+        discountRow.classList.add("hidden");
+        discountRow.classList.remove("flex");
+      }
+      document.getElementById("cartTotalText").textContent = formatRupiah(totalAfterDiscount);
+    }
+
+    function toggleCartDrawer(show) {
+      playClickSound();
+      const drawer = document.getElementById("cartDrawer");
+      const overlay = document.getElementById("cartOverlay");
+      if (show) {
+        overlay.classList.remove("hidden");
+        drawer.classList.remove("translate-x-full");
+      } else {
+        overlay.classList.add("hidden");
+        drawer.classList.add("translate-x-full");
+      }
+    }
+
+    // ==================== DOMPET DIGITAL HEMATPAY & TOP UP ====================
+    function updateWalletUI() {
+      document.getElementById("headerWalletBalance").textContent = formatRupiah(walletBalance);
+      document.getElementById("modalWalletBalance").textContent = formatRupiah(walletBalance);
+
+      const historyList = document.getElementById("walletHistoryList");
+      historyList.innerHTML = walletHistory
+        .map(
+          (h) => `
+          <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div>
+              <div class="font-semibold text-slate-800">${h.title}</div>
+              <div class="text-[10px] text-slate-400">${h.time}</div>
+            </div>
+            <span class="font-extrabold ${h.type === "in" ? "text-primary-700" : "text-rose-600"}">
+              ${h.type === "in" ? "+" : "-"} ${formatRupiah(h.amount)}
+            </span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function openWalletModal() {
+      playClickSound();
+      updateWalletUI();
+      showModalAnimated("walletModal");
+    }
+
+    function closeWalletModal() {
+      hideModalAnimated("walletModal");
+    }
+
+    function setTopupAmount(val) {
+      playClickSound();
+      document.getElementById("customTopupInput").value = val;
+    }
+
+    function processTopUp() {
+      const amount = parseInt(document.getElementById("customTopupInput").value, 10);
+      const method = document.getElementById("topupMethodSelect").value;
+
+      if (isNaN(amount) || amount < 10000) {
+        showToast("Minimal isi ulang HematPay adalah Rp 10.000.", "warning");
+        return;
+      }
+
+      walletBalance += amount;
+      const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      walletHistory.unshift({
+        title: `Isi Ulang (${method})`,
+        amount,
+        type: "in",
+        time: `Hari ini, ${now}`
+      });
+
+      saveAllState();
+      updateWalletUI();
+      playTopUpSound();
+
+      if (!document.getElementById("checkoutModal").classList.contains("hidden")) {
+        renderPaymentMethodDetails();
+      }
+      showToast(`Saldo HematPay bertambah ${formatRupiah(amount)}!`, "success");
+    }
+
+    // ==================== CHECKOUT & PENGURANGAN SALDO AKURAT ====================
+    function openCheckoutModal() {
+      if (cart.length === 0) return;
+      toggleCartDrawer(false);
+
+      // Kolom Nama Penerima, No. WA, dan Alamat KOSONG agar diisi sendiri oleh pembeli
+      document.getElementById("checkoutRecipient").value = "";
+      document.getElementById("checkoutPhone").value = "";
+      document.getElementById("checkoutAddress").value = "";
+      document.getElementById("checkoutCity").value = currentUser && currentUser.city ? currentUser.city : "";
+
+      updateCheckoutSummary();
+      selectPaymentMethod("hematpay");
+      startQrisTimer();
+      showModalAnimated("checkoutModal");
+    }
+
+    function closeCheckoutModal() {
+      hideModalAnimated("checkoutModal");
+      if (qrisTimerInterval) clearInterval(qrisTimerInterval);
+    }
+
+    function getGrandTotal() {
+      const { subtotal, discount } = getCartTotals();
+      const shipping = parseInt(document.getElementById("shippingSelect").value || "0", 10);
+      const grandTotal = Math.max(0, subtotal + shipping - discount);
+      return { subtotal, shipping, discount, grandTotal };
+    }
+
+    function updateCheckoutSummary() {
+      const { subtotal, totalItems, shipping, discount, grandTotal } = {
+        ...getCartTotals(),
+        ...getGrandTotal()
+      };
+
+      document.getElementById("coItemCountLabel").textContent = `${totalItems} produk`;
+
+      const listEl = document.getElementById("checkoutItemsList");
+      listEl.innerHTML = cart
+        .map((item) => {
+          const p = products.find((prod) => prod.id === item.productId);
+          if (!p) return "";
+          const remainingAfter = Math.max(0, p.stock - item.qty);
+          const fallbackUrl = getFallbackPhoto(p.name);
+          return `
+            <div class="flex items-center justify-between gap-2.5 bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="${p.image}"
+                  alt="${p.name}"
+                  onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                  class="w-11 h-11 rounded object-cover border border-slate-200 shrink-0"
+                />
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${p.name}</div>
+                  <div class="text-[11px] text-slate-500">${item.variant} • <strong>x${item.qty}</strong></div>
+                  <div class="text-[10px] text-primary-700 font-semibold">Stok tersedia: ${p.stock} (Sisa setelah CO: ${remainingAfter})</div>
+                </div>
+              </div>
+              <div class="font-display font-extrabold text-slate-900 shrink-0">
+                ${formatRupiah(p.price * item.qty)}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.getElementById("coSubtotal").textContent = formatRupiah(subtotal);
+      document.getElementById("coShipping").textContent = formatRupiah(shipping);
+
+      const discRow = document.getElementById("coDiscountRow");
+      if (discount > 0) {
+        discRow.classList.remove("hidden");
+        discRow.classList.add("flex");
+        document.getElementById("coDiscount").textContent = `- ${formatRupiah(discount)}`;
+      } else {
+        discRow.classList.add("hidden");
+        discRow.classList.remove("flex");
+      }
+
+      document.getElementById("coGrandTotal").textContent = formatRupiah(grandTotal);
+      renderPaymentMethodDetails();
+    }
+
+    function selectPaymentMethod(method) {
+      playClickSound();
+      selectedPayment = method;
+      ["hematpay", "qris", "cash"].forEach((m) => {
+        const tab = document.getElementById(`payTab-${m}`);
+        if (m === method) {
+          tab.className = "p-2.5 rounded-xl border-2 border-primary-700 bg-primary-50 text-center transition cursor-pointer";
+        } else {
+          tab.className = "p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-center transition cursor-pointer";
+        }
+      });
+      renderPaymentMethodDetails();
+    }
+
+    function generateRealisticQrisSvg(seedText) {
+      const size = 25;
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) {
+        hash = (hash << 5) - hash + seedText.charCodeAt(i);
+        hash |= 0;
+      }
+
+      let rects = "";
+      const isFinder = (r, c) => {
+        const inTopLeft = r < 7 && c < 7;
+        const inTopRight = r < 7 && c >= size - 7;
+        const inBottomLeft = r >= size - 7 && c < 7;
+        return inTopLeft || inTopRight || inBottomLeft;
+      };
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (isFinder(r, c)) continue;
+          const bit = Math.abs(Math.sin(hash + r * 31 + c * 17)) > 0.45;
+          if (bit) {
+            rects += `<rect x="${c * 8}" y="${r * 8}" width="7" height="7" fill="#0f172a"/>`;
+          }
+        }
+      }
+
+      const drawFinder = (x, y) => `
+        <g transform="translate(${x}, ${y})">
+          <rect x="0" y="0" width="56" height="56" fill="none" stroke="#0f172a" stroke-width="7"/>
+          <rect x="14" y="14" width="28" height="28" fill="#0f172a"/>
+        </g>
+      `;
+
+      return `
+        <svg viewBox="0 0 200 200" class="w-40 h-40 mx-auto block">
+          <rect width="200" height="200" fill="#ffffff"/>
+          ${rects}
+          ${drawFinder(4, 4)}
+          ${drawFinder(140, 4)}
+          ${drawFinder(4, 140)}
+          <rect x="74" y="84" width="52" height="32" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="100" y="104" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#dc2626">QRIS</text>
+        </svg>
+      `;
+    }
+
+    function startQrisTimer() {
+      if (qrisTimerInterval) clearInterval(qrisTimerInterval);
+      qrisSecondsLeft = 900;
+      qrisTimerInterval = setInterval(() => {
+        qrisSecondsLeft = Math.max(0, qrisSecondsLeft - 1);
+        const timerEl = document.getElementById("qrisCountdownText");
+        if (timerEl) {
+          const mins = String(Math.floor(qrisSecondsLeft / 60)).padStart(2, "0");
+          const secs = String(qrisSecondsLeft % 60).padStart(2, "0");
+          timerEl.textContent = `${mins}:${secs}`;
+        }
+      }, 1000);
+    }
+
+    function renderPaymentMethodDetails() {
+      const box = document.getElementById("paymentDetailBox");
+      const btnText = document.getElementById("confirmPayBtnText");
+      const { grandTotal } = getGrandTotal();
+
+      if (selectedPayment === "hematpay") {
+        btnText.textContent = "Bayar Sekarang Pakai HematPay";
+        const isEnough = walletBalance >= grandTotal;
+        const sisaSaldo = Math.max(0, walletBalance - grandTotal);
+
+        box.innerHTML = `
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-600">Saldo HematPay</span>
+              <span class="font-display font-extrabold text-sm ${isEnough ? "text-primary-700" : "text-rose-600"}">
+                ${formatRupiah(walletBalance)}
+              </span>
+            </div>
+
+            <div class="p-2.5 rounded-lg ${isEnough ? "bg-primary-50 border border-primary-200 text-primary-900" : "bg-rose-50 border border-rose-200 text-rose-800"}">
+              ${
+                isEnough
+                  ? `Saldo akan otomatis terpotong <strong>${formatRupiah(grandTotal)}</strong>.<br/>Sisa saldo setelah bayar: <strong>${formatRupiah(sisaSaldo)}</strong>.`
+                  : `Saldo kurang <strong>${formatRupiah(grandTotal - walletBalance)}</strong>. Silakan isi ulang dulu.`
+              }
+            </div>
+
+            <button
+              type="button"
+              onclick="openWalletModal()"
+              class="w-full py-2 rounded-lg bg-primary-700 hover:bg-primary-800 text-white font-bold text-xs transition cursor-pointer"
+            >
+              + Isi Ulang Saldo HematPay
+            </button>
+          </div>
+        `;
+      } else if (selectedPayment === "qris") {
+        btnText.textContent = "Konfirmasi Sudah Bayar QRIS";
+        const mins = String(Math.floor(qrisSecondsLeft / 60)).padStart(2, "0");
+        const secs = String(qrisSecondsLeft % 60).padStart(2, "0");
+
+        box.innerHTML = `
+          <div class="text-center space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+              <span class="font-display font-extrabold text-xs text-red-600">QRIS <span class="text-slate-400 font-normal text-[10px]">GPN</span></span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-primary-50 text-primary-800">
+                Tahan stok <span id="qrisCountdownText">${mins}:${secs}</span>
+              </span>
+            </div>
+
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">BELANJAHEMAT - FADIL STORE</div>
+              <div class="text-[10px] text-slate-400 font-mono">NMID: ID1026008899214 • A01</div>
+            </div>
+
+            <div class="relative inline-block p-2.5 rounded-xl bg-white border border-slate-300 overflow-hidden">
+              ${generateRealisticQrisSvg("belanjahemat-" + grandTotal)}
+              <div class="qris-scan-beam absolute left-2 right-2 h-0.5 bg-primary-600"></div>
+            </div>
+
+            <div class="bg-slate-50 rounded-lg p-2 text-[11px] text-slate-600">
+              Scan kode QRIS di atas melalui <strong>DANA, OVO, GoPay, ShopeePay, atau Mobile Banking</strong>.
+            </div>
+          </div>
+        `;
+      } else {
+        btnText.textContent = "Buat Pesanan Cash / COD";
+        box.innerHTML = `
+          <div class="space-y-2 text-xs">
+            <div class="font-bold text-emerald-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-money-bill-wave"></i>
+              <span>Bayar Tunai di Tempat (COD)</span>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              Siapkan uang tunai sebesar <strong class="text-slate-900">${formatRupiah(grandTotal)}</strong> saat pesanan tiba di tujuan atau diambil di <strong>Fadil Store</strong>.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    // ==================== KONFIRMASI ORDER, POTONG SALDO & POTONG STOK ====================
+    function completeOrder() {
+      const recipient = document.getElementById("checkoutRecipient").value.trim();
+      const phone = document.getElementById("checkoutPhone").value.trim();
+      const city = document.getElementById("checkoutCity").value.trim();
+      const address = document.getElementById("checkoutAddress").value.trim();
+
+      if (!recipient || !phone || !address) {
+        showToast("Lengkapi Nama Penerima, No. WhatsApp, dan Alamat Pengiriman.", "warning");
+        return;
+      }
+
+      const { subtotal, shipping, discount, grandTotal } = getGrandTotal();
+
+      // Validasi stok produk
+      for (const item of cart) {
+        const p = products.find((prod) => prod.id === item.productId);
+        if (!p || p.stock < item.qty) {
+          showToast(`Stok ${p ? p.name : "produk"} tidak mencukupi.`, "error");
+          return;
+        }
+      }
+
+      // Validasi & pengurangan saldo HematPay secara akurat
+      if (selectedPayment === "hematpay") {
+        if (walletBalance < grandTotal) {
+          showToast("Saldo HematPay tidak cukup. Silakan isi saldo terlebih dahulu.", "warning");
+          openWalletModal();
+          return;
+        }
+        walletBalance = walletBalance - grandTotal;
+        const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        walletHistory.unshift({
+          title: "Pembayaran Belanja Fadil Store",
+          amount: grandTotal,
+          type: "out",
+          time: `Hari ini, ${now}`
+        });
+      }
+
+      // Kurangi sisa stok tiap produk yang dibeli
+      const purchasedSnapshot = cart.map((item) => {
+        const p = products.find((prod) => prod.id === item.productId);
+        p.stock = Math.max(0, p.stock - item.qty);
+        p.sold += item.qty;
+        return {
+          name: p.name,
+          variant: item.variant,
+          qty: item.qty,
+          price: p.price,
+          remainingStock: p.stock
+        };
+      });
+
+      const methodLabel =
+        selectedPayment === "hematpay"
+          ? "HematPay (Saldo Digital)"
+          : selectedPayment === "qris"
+          ? "QRIS Barcode"
+          : "Cash / COD";
+
+      const fullAddress = city ? `${address}, ${city}` : address;
+
+      const orderRecord = {
+        invoice: "INV-" + Date.now().toString().slice(-6),
+        date: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
+        recipient,
+        phone,
+        address: fullAddress,
+        paymentMethod: methodLabel,
+        items: purchasedSnapshot,
+        subtotal,
+        shipping,
+        discount,
+        grandTotal
+      };
+
+      orders.unshift(orderRecord);
+      document.getElementById("orderCountBadge").textContent = orders.length;
+
+      cart = [];
+      appliedVoucher = null;
+      document.getElementById("voucherInput").value = "";
+      document.getElementById("voucherStatusText").classList.add("hidden");
+
+      saveAllState();
+      updateWalletUI();
+      updateCartUI();
+      renderFlashSaleStrip();
+      applyFilters();
+      playTopUpSound();
+
+      const coModal = document.getElementById("checkoutModal");
+      coModal.classList.add("hidden");
+      coModal.classList.remove("closing");
+      if (qrisTimerInterval) clearInterval(qrisTimerInterval);
+
+      showReceiptModal(orderRecord);
+    }
+
+    function showReceiptModal(order) {
+      document.getElementById("receiptBody").innerHTML = `
+        <div class="bg-slate-50 p-4 rounded-xl border border-dashed border-slate-300 space-y-2.5">
+          <div class="text-center border-b border-slate-200 pb-2">
+            <div class="font-display font-extrabold text-sm text-slate-900">belanjahemat</div>
+            <div class="text-[11px] font-bold text-primary-700">Admin Toko: Fadil Store</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${order.invoice} • ${order.date}</div>
+          </div>
+
+          <div class="space-y-1 text-[11px]">
+            <div class="flex justify-between"><span class="text-slate-500">Penerima:</span><span class="font-bold text-slate-800">${order.recipient}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">No. WA:</span><span class="font-bold text-slate-800">${order.phone}</span></div>
+            <div class="flex justify-between gap-4"><span class="text-slate-500 shrink-0">Dikirim ke:</span><span class="font-semibold text-slate-800 text-right">${order.address}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Metode Bayar:</span><span class="font-bold text-primary-700">${order.paymentMethod}</span></div>
+          </div>
+
+          <div class="border-t border-slate-200 pt-2 space-y-1.5">
+            ${order.items
+              .map(
+                (i) => `
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <div class="font-bold text-slate-800">${i.name} (${i.qty}x)</div>
+                    <div class="text-[10px] text-slate-500">${i.variant} • Sisa stok toko: ${i.remainingStock}</div>
+                  </div>
+                  <span class="font-bold text-slate-900">${formatRupiah(i.price * i.qty)}</span>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+
+          <div class="border-t border-slate-200 pt-2 flex justify-between items-center text-sm">
+            <span class="font-bold text-slate-800">Total Pembayaran</span>
+            <span class="font-display font-extrabold text-base text-primary-700">${formatRupiah(order.grandTotal)}</span>
+          </div>
+        </div>
+      `;
+
+      showModalAnimated("receiptModal");
+    }
+
+    function closeReceiptModal() {
+      hideModalAnimated("receiptModal");
+    }
+
+    // ==================== RIWAYAT PESANAN ====================
+    function openOrderHistoryModal() {
+      playClickSound();
+      const list = document.getElementById("orderHistoryList");
+      if (orders.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10 text-slate-500 text-xs">
+            <i class="fa-solid fa-receipt text-3xl text-slate-300 mb-2 block"></i>
+            Belum ada riwayat pesanan.
+          </div>
+        `;
+      } else {
+        list.innerHTML = orders
+          .map(
+            (o) => `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-extrabold text-slate-900">${o.invoice}</span>
+                <span class="px-2 py-0.5 rounded bg-primary-100 text-primary-800 font-bold text-[10px]">Selesai</span>
+              </div>
+              <div class="text-[11px] text-slate-500">${o.date} • ${o.paymentMethod}</div>
+              <div class="text-slate-700 font-medium">
+                ${o.items.map((i) => `${i.name} (${i.qty}x)`).join(", ")}
+              </div>
+              <div class="pt-1.5 border-t border-slate-200 flex items-center justify-between">
+                <span class="font-display font-extrabold text-primary-700 text-sm">${formatRupiah(o.grandTotal)}</span>
+                <button onclick='closeOrderHistoryModal(); setTimeout(() => showReceiptModal(${JSON.stringify(o).replace(/'/g, "&#39;")}), 250);' class="text-primary-700 font-bold underline cursor-pointer">
+                  Lihat Struk
+                </button>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      showModalAnimated("orderHistoryModal");
+    }
+
+    function closeOrderHistoryModal() {
+      hideModalAnimated("orderHistoryModal");
+    }
+
+    // ==================== TOAST NOTIFICATION ====================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-navy-900 text-white border-primary-500",
+        warning: "bg-amber-600 text-white border-amber-300",
+        error: "bg-rose-600 text-white border-rose-300"
+      };
+
+      const icons = {
+        success: "fa-circle-check text-sky-400",
+        warning: "fa-triangle-exclamation text-amber-200",
+        error: "fa-circle-xmark text-rose-200"
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type]}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type]} text-sm"></i><span>${message}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("translate-y-2", "opacity-0");
+        setTimeout(() => toast.remove(), 280);
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
